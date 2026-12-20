@@ -26,8 +26,9 @@ import { useBusiness } from '../store/BusinessContext';
 import { AccountSource } from '../types';
 import { exportToCSV, formatIDR, formatShortDate } from '../utils/format';
 import { Modal } from '../components/Modal';
+import { FNB_HERO_BACKDROP } from '../utils/menuMedia';
 
-const PIE_COLORS = ['#059669', '#2563eb', '#d97706', '#e11d48', '#7c3aed', '#0891b2'];
+const PIE_COLORS = ['#0f766e', '#0f1e32', '#b45309', '#be123c', '#475569', '#0284c7'];
 
 export function CashflowModule() {
   const {
@@ -211,18 +212,18 @@ export function CashflowModule() {
   const activeDebts = state.debts.filter((d) => d.status === 'Belum Lunas');
 
   return (
-    <div className="space-y-6">
-      {/* Worksheet Cabang Selector Bar matching reference */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-200/80 bg-emerald-50/40 px-4 py-3">
+    <div className="kl-dash-in space-y-6">
+      {/* Worksheet Cabang Selector Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-teal-200/70 bg-white/85 px-4 py-3 backdrop-blur-md">
         <div className="flex flex-wrap items-center gap-3 flex-1 min-w-[240px]">
-          <div className="flex items-center gap-2 text-xs font-semibold text-emerald-800">
-            <Building2 className="h-4 w-4 text-emerald-600" />
+          <div className="flex items-center gap-2 text-xs font-semibold text-[#0F1E32]">
+            <Building2 className="h-4 w-4 text-[#0F766E]" />
             <span>Worksheet Cabang:</span>
           </div>
           <select
             value={activeBranch.id}
             onChange={(e) => setActiveBranch(e.target.value)}
-            className="flex-1 max-w-md rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-900 focus:border-emerald-500 focus:outline-none"
+            className="flex-1 max-w-md rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2 text-xs font-semibold text-slate-900 focus:border-[#0F766E] focus:bg-white focus:outline-none cursor-pointer"
           >
             {state.branches.map((b) => (
               <option key={b.id} value={b.id}>
@@ -234,43 +235,63 @@ export function CashflowModule() {
         <button
           type="button"
           onClick={() => setIsBranchOpen(true)}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-white px-3 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-50 whitespace-nowrap"
+          className="fnb-press inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-[#0F766E] hover:border-teal-300 hover:bg-teal-50/60 whitespace-nowrap"
         >
           <Plus className="h-3.5 w-3.5" />
           Tambah Cabang
         </button>
       </div>
 
-      {/* Header */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Dashboard Keuangan</h1>
-          <p className="mt-0.5 text-sm text-slate-500">
-            Menampilkan arus kas & saldo untuk {activeBranch.name}
-          </p>
+      {/* Volumetric Editorial Header */}
+      <section className="relative overflow-hidden rounded-3xl border border-[#1E344F] bg-[#0F1E32] p-6 sm:p-7 text-white shadow-[0_20px_44px_-26px_rgba(15,30,50,0.55)]">
+        <img
+          src={FNB_HERO_BACKDROP}
+          alt=""
+          aria-hidden="true"
+          referrerPolicy="no-referrer"
+          className="kl-kenburns pointer-events-none absolute inset-0 h-full w-full object-cover opacity-26"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0B1626]/95 via-[#0F1E32]/86 to-[#0E2433]/68"
+        />
+        <div aria-hidden="true" className="kl-hero-rim pointer-events-none absolute inset-x-0 top-0 h-[1.5px]" />
+        <div aria-hidden="true" className="kl-hero-beam" />
+        <div className="relative z-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div className="space-y-1.5">
+            <p className="text-[11px] font-semibold tracking-wide text-teal-300">
+              Arus Kas &amp; Rekening · {activeBranch.name}
+            </p>
+            <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-white">
+              Dashboard Keuangan
+            </h1>
+            <p className="text-xs text-slate-300 tabular-nums">
+              Total likuiditas {formatIDR(balances.totalNow)} · {branchEntries.length} catatan arus kas
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={handleExport}
+              className="fnb-press inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-3.5 py-2 text-xs font-medium text-white backdrop-blur-sm hover:bg-white/20 whitespace-nowrap"
+            >
+              <Download className="h-3.5 w-3.5" />
+              Ekspor CSV
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsAddTxOpen(true)}
+              className="kl-btn-shine fnb-press inline-flex items-center gap-1.5 rounded-xl bg-[#0F766E] px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-[#0D5E58] whitespace-nowrap"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              Catat Transaksi
+            </button>
+          </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={handleExport}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap"
-          >
-            <Download className="h-3.5 w-3.5" />
-            Ekspor CSV
-          </button>
-          <button
-            type="button"
-            onClick={() => setIsAddTxOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-700 whitespace-nowrap"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            Catat Transaksi
-          </button>
-        </div>
-      </div>
+      </section>
 
       {/* Sumber Akun & Action Toolbar matching reference */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 kl-dash-card rounded-2xl border border-slate-200/80 bg-white/90 px-4 py-3">
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <span className="font-medium text-slate-500 mr-1">Sumber Akun:</span>
           {(
@@ -329,19 +350,19 @@ export function CashflowModule() {
       </div>
 
       {/* Payment Gateway (QRIS & VA) Strip matching reference */}
-      <div className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 kl-dash-card rounded-2xl border border-slate-200/80 bg-white/90 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3.5">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#0F766E] text-white">
             <CreditCard className="h-5 w-5" />
           </div>
           <div>
             <p className="text-sm font-semibold text-slate-900">
               Payment Gateway (QRIS & VA){' '}
-              <span className="ml-1.5 text-xs font-medium text-emerald-700">· Sub-Merchant Aktif</span>
+              <span className="ml-1.5 text-xs font-medium text-[#0F766E]">· Sub-Merchant Aktif</span>
             </p>
             <p className="mt-0.5 text-xs text-slate-500 tabular-nums">
               Saldo Siap Cair:{' '}
-              <span className="font-mono font-semibold text-emerald-700">
+              <span className="font-mono font-semibold text-[#0F766E]">
                 {formatIDR(balances.gateway)}
               </span>{' '}
               · Rek. Pencairan: <span className="font-mono text-slate-700">{activeBranch.bankAccount}</span>
@@ -352,7 +373,7 @@ export function CashflowModule() {
           type="button"
           onClick={openWithdrawGateway}
           disabled={balances.gateway <= 0}
-          className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400 whitespace-nowrap"
+          className="inline-flex items-center justify-center gap-1.5 rounded-xl kl-btn-shine fnb-press bg-[#0F766E] px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[#0D5E58] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400 whitespace-nowrap"
         >
           <ArrowUpRight className="h-3.5 w-3.5" />
           Tarik Saldo ke Bank
@@ -361,7 +382,7 @@ export function CashflowModule() {
 
       {/* 5 Cashflow KPI Cards matching reference */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
-        <div className="rounded-2xl border border-slate-200 bg-white p-4">
+        <div className="kl-dash-card rounded-2xl border border-slate-200/80 bg-white/90 p-4">
           <div className="flex items-center justify-between">
             <p className="text-xs font-medium text-slate-500">Modal / Saldo Awal</p>
             <Landmark className="h-4 w-4 text-slate-400" />
@@ -381,7 +402,7 @@ export function CashflowModule() {
           </button>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-4">
+        <div className="kl-dash-card rounded-2xl border border-slate-200/80 bg-white/90 p-4">
           <p className="text-xs font-medium text-slate-500">Saldo Bank</p>
           <p
             className={`mt-2.5 text-xl font-bold font-mono tabular-nums ${
@@ -393,17 +414,17 @@ export function CashflowModule() {
           <p className="mt-2 text-[11px] text-slate-400">{activeBranch.bankAccount}</p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-4">
+        <div className="kl-dash-card rounded-2xl border border-slate-200/80 bg-white/90 p-4">
           <p className="text-xs font-medium text-slate-500">Total Pemasukan</p>
-          <p className="mt-2.5 text-xl font-bold text-emerald-700 font-mono tabular-nums">
+          <p className="mt-2.5 text-xl font-bold text-[#0F766E] font-mono tabular-nums">
             {formatIDR(balances.totalIncome)}
           </p>
-          <p className="mt-2 text-[11px] text-emerald-700">
+          <p className="mt-2 text-[11px] text-[#0F766E]">
             {branchEntries.filter((c) => c.type === 'income').length} transaksi masuk
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-4">
+        <div className="kl-dash-card rounded-2xl border border-slate-200/80 bg-white/90 p-4">
           <p className="text-xs font-medium text-slate-500">Total Pengeluaran</p>
           <p className="mt-2.5 text-xl font-bold text-rose-600 font-mono tabular-nums">
             {formatIDR(balances.totalExpense)}
@@ -413,10 +434,10 @@ export function CashflowModule() {
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-4">
+        <div className="kl-dash-card rounded-2xl border border-slate-200/80 bg-white/90 p-4">
           <div className="flex items-center justify-between">
             <p className="text-xs font-medium text-slate-500">Total Saldo Sekarang</p>
-            <Wallet className="h-4 w-4 text-emerald-600" />
+            <Wallet className="h-4 w-4 text-[#0F766E]" />
           </div>
           <p className="mt-2.5 text-xl font-bold text-slate-900 font-mono tabular-nums">
             {formatIDR(balances.totalNow)}
@@ -429,14 +450,14 @@ export function CashflowModule() {
 
       {/* Charts Row: Tren Cashflow Harian + Kategori Pengeluaran */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <div className="lg:col-span-7 rounded-2xl border border-slate-200 bg-white p-5">
+        <div className="lg:col-span-7 kl-dash-card rounded-2xl border border-slate-200/80 bg-white/90 p-5">
           <div className="mb-4 flex items-center justify-between">
             <div>
               <h2 className="text-sm font-semibold text-slate-900">Tren Cashflow Harian</h2>
               <p className="text-xs text-slate-500">Perbandingan arus kas masuk vs keluar</p>
             </div>
             <div className="flex items-center gap-4 text-[11px] text-slate-500">
-              <span className="font-medium text-emerald-700">■ Pemasukan</span>
+              <span className="font-medium text-[#0F766E]">■ Pemasukan</span>
               <span className="font-medium text-rose-600">■ Pengeluaran</span>
             </div>
           </div>
@@ -459,14 +480,14 @@ export function CashflowModule() {
                     fontSize: '12px',
                   }}
                 />
-                <Bar dataKey="pemasukan" name="Pemasukan" fill="#059669" radius={[6, 6, 0, 0]} />
-                <Bar dataKey="pengeluaran" name="Pengeluaran" fill="#e11d48" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="pemasukan" name="Pemasukan" fill="#0f766e" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="pengeluaran" name="Pengeluaran" fill="#be123c" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </div>
 
-        <div className="lg:col-span-5 rounded-2xl border border-slate-200 bg-white p-5">
+        <div className="lg:col-span-5 kl-dash-card rounded-2xl border border-slate-200/80 bg-white/90 p-5">
           <div className="mb-4">
             <h2 className="text-sm font-semibold text-slate-900">Kategori Pengeluaran</h2>
             <p className="text-xs text-slate-500">Distribusi pos biaya operasional & bahan baku</p>
@@ -518,7 +539,7 @@ export function CashflowModule() {
       </div>
 
       {/* Cashflow Ledger Table */}
-      <div className="rounded-2xl border border-slate-200 bg-white">
+      <div className="kl-dash-card rounded-2xl border border-slate-200/80 bg-white/90">
         <div className="border-b border-slate-200 px-5 py-4">
           <h2 className="text-sm font-semibold text-slate-900">Mutasi Cashflow Terkini</h2>
         </div>
@@ -535,7 +556,7 @@ export function CashflowModule() {
             </thead>
             <tbody className="divide-y divide-slate-100">
               {filteredEntries.map((c) => (
-                <tr key={c.id} className="hover:bg-slate-50/80 transition-colors">
+                <tr key={c.id} className="kl-row-hover">
                   <td className="px-5 py-3.5 text-slate-600 whitespace-nowrap">
                     {formatShortDate(c.date)}
                   </td>
@@ -551,7 +572,7 @@ export function CashflowModule() {
                   <td
                     className={`px-4 py-3.5 text-right font-mono font-semibold tabular-nums whitespace-nowrap ${
                       c.type === 'income'
-                        ? 'text-emerald-700'
+                        ? 'text-[#0F766E]'
                         : c.type === 'expense'
                         ? 'text-rose-600'
                         : 'text-violet-700'
@@ -593,7 +614,7 @@ export function CashflowModule() {
               }}
               className={`rounded-lg py-2.5 font-semibold ${
                 txType === 'income'
-                  ? 'bg-emerald-600 text-white'
+                  ? 'bg-[#0F766E] text-white'
                   : 'border border-slate-200 text-slate-600'
               }`}
             >
@@ -621,7 +642,7 @@ export function CashflowModule() {
                 type="date"
                 value={txDate}
                 onChange={(e) => setTxDate(e.target.value)}
-                className="w-full rounded-lg border border-slate-200 px-3 py-2 focus:border-emerald-500 focus:outline-none"
+                className="w-full rounded-lg border border-slate-200 px-3 py-2 focus:border-[#0F766E] focus:outline-none"
               />
             </div>
             <div>
@@ -629,7 +650,7 @@ export function CashflowModule() {
               <select
                 value={txAccount}
                 onChange={(e) => setTxAccount(e.target.value as AccountSource)}
-                className="w-full rounded-lg border border-slate-200 px-3 py-2 focus:border-emerald-500 focus:outline-none"
+                className="w-full rounded-lg border border-slate-200 px-3 py-2 focus:border-[#0F766E] focus:outline-none"
               >
                 <option value="Bank">Bank / Transfer</option>
                 <option value="Tunai">Kas Tunai</option>
@@ -643,7 +664,7 @@ export function CashflowModule() {
               <select
                 value={txCategory}
                 onChange={(e) => setTxCategory(e.target.value)}
-                className="w-full rounded-lg border border-slate-200 px-3 py-2 focus:border-emerald-500 focus:outline-none"
+                className="w-full rounded-lg border border-slate-200 px-3 py-2 focus:border-[#0F766E] focus:outline-none"
               >
                 {txType === 'expense' ? (
                   <>
@@ -672,7 +693,7 @@ export function CashflowModule() {
                 required
                 value={txAmount}
                 onChange={(e) => setTxAmount(Number(e.target.value) || 0)}
-                className="w-full rounded-lg border border-slate-200 px-3 py-2 font-mono tabular-nums focus:border-emerald-500 focus:outline-none"
+                className="w-full rounded-lg border border-slate-200 px-3 py-2 font-mono tabular-nums focus:border-[#0F766E] focus:outline-none"
               />
             </div>
           </div>
@@ -684,7 +705,7 @@ export function CashflowModule() {
               value={txDesc}
               onChange={(e) => setTxDesc(e.target.value)}
               placeholder="Contoh: Beli gas elpiji 12kg + es batu kristal"
-              className="w-full rounded-lg border border-slate-200 px-3 py-2 focus:border-emerald-500 focus:outline-none"
+              className="w-full rounded-lg border border-slate-200 px-3 py-2 focus:border-[#0F766E] focus:outline-none"
             />
           </div>
           <div className="flex justify-end gap-2 pt-2">
@@ -697,7 +718,7 @@ export function CashflowModule() {
             </button>
             <button
               type="submit"
-              className="rounded-lg bg-emerald-600 px-4 py-2 font-semibold text-white hover:bg-emerald-700"
+              className="rounded-lg bg-[#0F766E] px-4 py-2 font-semibold text-white hover:bg-[#0D5E58]"
             >
               Simpan Transaksi
             </button>
@@ -769,7 +790,7 @@ export function CashflowModule() {
             </button>
             <button
               type="submit"
-              className="rounded-lg bg-emerald-600 px-4 py-2 font-semibold text-white hover:bg-emerald-700"
+              className="rounded-lg bg-[#0F766E] px-4 py-2 font-semibold text-white hover:bg-[#0D5E58]"
             >
               Proses Transfer
             </button>
@@ -811,7 +832,7 @@ export function CashflowModule() {
             </button>
             <button
               type="submit"
-              className="rounded-lg bg-emerald-600 px-4 py-2 font-semibold text-white"
+              className="rounded-lg bg-[#0F766E] px-4 py-2 font-semibold text-white"
             >
               Simpan Modal
             </button>
@@ -844,12 +865,12 @@ export function CashflowModule() {
                     <button
                       type="button"
                       onClick={() => payDebt(d.id, 'Bank')}
-                      className="rounded-lg bg-emerald-600 px-3 py-1.5 font-semibold text-white hover:bg-emerald-700"
+                      className="rounded-lg bg-[#0F766E] px-3 py-1.5 font-semibold text-white hover:bg-[#0D5E58]"
                     >
                       Bayar
                     </button>
                   ) : (
-                    <span className="font-semibold text-emerald-700">Lunas</span>
+                    <span className="font-semibold text-[#0F766E]">Lunas</span>
                   )}
                 </div>
               </div>
@@ -1067,7 +1088,7 @@ export function CashflowModule() {
             </button>
             <button
               type="submit"
-              className="rounded-lg bg-emerald-600 px-4 py-2 font-semibold text-white"
+              className="rounded-lg bg-[#0F766E] px-4 py-2 font-semibold text-white"
             >
               Buat Cabang
             </button>

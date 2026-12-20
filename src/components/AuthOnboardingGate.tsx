@@ -141,6 +141,7 @@ export function AuthOnboardingGate() {
     cloudBusy,
     availableStaffInvites,
     enterStaffWorkspace,
+    enterLocalPreview,
     signIn,
     signOut,
     initializeEmptyBusiness,
@@ -214,13 +215,35 @@ export function AuthOnboardingGate() {
     try {
       await signIn();
     } catch (err) {
+      const code =
+        typeof err === 'object' && err !== null && 'code' in err
+          ? String((err as { code?: unknown }).code ?? '')
+          : '';
       const msg = err instanceof Error ? err.message : '';
-      if (msg.includes('popup-closed-by-user')) {
+      const combined = `${code} ${msg}`;
+      console.error('Google Sign-In error:', code || msg, err);
+
+      if (combined.includes('popup-closed-by-user')) {
         setAuthError('Jendela login Google ditutup sebelum selesai. Silakan coba lagi.');
-      } else if (msg.includes('popup-blocked')) {
+      } else if (combined.includes('cancelled-popup-request')) {
+        setAuthError('Permintaan login sebelumnya dibatalkan. Klik tombol masuk lagi sekali.');
+      } else if (combined.includes('popup-blocked')) {
         setAuthError('Browser memblokir jendela login. Izinkan popup lalu klik tombol masuk lagi.');
+      } else if (combined.includes('unauthorized-domain')) {
+        const host = typeof window !== 'undefined' ? window.location.hostname : 'domain ini';
+        setAuthError(
+          `Domain belum diizinkan di Firebase Auth (${host}). Tambahkan domain ini di Firebase Console → Authentication → Settings → Authorized domains.`
+        );
+      } else if (combined.includes('operation-not-allowed')) {
+        setAuthError(
+          'Metode login Google belum aktif. Aktifkan Google Sign-In di Firebase Console → Authentication → Sign-in method.'
+        );
+      } else if (combined.includes('network-request-failed')) {
+        setAuthError('Koneksi ke server Google gagal. Periksa koneksi internet Anda lalu coba lagi.');
       } else {
-        setAuthError('Gagal masuk dengan Google. Periksa koneksi internet Anda lalu coba lagi.');
+        setAuthError(
+          `Gagal masuk dengan Google${code ? ` (${code})` : ''}. Buka tautan aplikasi di tab baru atau coba lagi.`
+        );
       }
     } finally {
       setAuthBusy(false);
@@ -676,8 +699,15 @@ export function AuthOnboardingGate() {
                     </div>
 
                     {authError && (
-                      <div className="rounded-xl border border-rose-400/40 bg-rose-500/20 px-3.5 py-2.5 text-xs font-medium text-rose-100">
-                        {authError}
+                      <div className="space-y-2.5 rounded-xl border border-rose-400/40 bg-rose-500/20 px-3.5 py-2.5 text-xs font-medium text-rose-100">
+                        <p>{authError}</p>
+                        <button
+                          type="button"
+                          onClick={enterLocalPreview}
+                          className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-white/15 px-3 py-1.5 text-[11px] font-bold text-white transition hover:bg-white/25 cursor-pointer"
+                        >
+                          Buka Preview Dashboard (Data Demo Lokal)
+                        </button>
                       </div>
                     )}
 

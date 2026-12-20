@@ -191,6 +191,9 @@ interface BusinessContextValue {
     patch: { staffName?: string; role?: StaffRole; active?: boolean }
   ) => Promise<void>;
   deleteStaffInvite: (invite: StaffInvite) => Promise<void>;
+  localPreview: boolean;
+  enterLocalPreview: () => void;
+  exitLocalPreview: () => void;
   signIn: () => Promise<void>;
   signOut: () => Promise<void>;
   initializeEmptyBusiness: (input: EmptyBusinessInput) => Promise<void>;
@@ -265,11 +268,24 @@ export function BusinessProvider({ children }: { children: React.ReactNode }) {
   const [staffPreviewMode, setStaffPreviewMode] = useState(false);
   const [staffPreviewRole, setStaffPreviewRole] = useState<StaffRole>('kasir');
 
-  const [state, setState] = useState<BusinessState>(EMPTY_STATE);
+  const [localPreview, setLocalPreview] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return true;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('login') === '1') return false;
+    return true;
+  });
+  const [state, setState] = useState<BusinessState>(() => {
+    if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('login') === '1') {
+      return EMPTY_STATE;
+    }
+    return SEED_DATA;
+  });
   const [fatalError, setFatalError] = useState<Error | null>(null);
 
   const stateRef = useRef<BusinessState>(state);
   stateRef.current = state;
+  const localPreviewRef = useRef<boolean>(localPreview);
+  localPreviewRef.current = localPreview;
 
   if (fatalError) {
     throw fatalError;
@@ -323,6 +339,11 @@ export function BusinessProvider({ children }: { children: React.ReactNode }) {
       setUser(firebaseUser);
       setStaffPreviewMode(false);
       if (!firebaseUser) {
+        if (localPreviewRef.current) {
+          setCloudLoading(false);
+          setAuthReady(true);
+          return;
+        }
         setState(EMPTY_STATE);
         setOnboardingCompleted(false);
         setAccountMode('owner');
@@ -1679,7 +1700,7 @@ export function BusinessProvider({ children }: { children: React.ReactNode }) {
 
   const setActiveBranch = (branchId: string) => {
     setState((prev) => ({ ...prev, activeBranchId: branchId }));
-    if (!user || accountMode !== 'owner') return;
+    if (localPreview || !user || accountMode !== 'owner') return;
     const path = `users/${user.uid}`;
     void updateDoc(doc(db, 'users', user.uid), {
       activeBranchId: clip(branchId, 128),
@@ -1727,6 +1748,21 @@ export function BusinessProvider({ children }: { children: React.ReactNode }) {
     dailyFixedCost: number,
     dailyRevenueTarget: number
   ) => {
+    if (localPreview) {
+      setState((prev) => ({
+        ...prev,
+        branches: prev.branches.map((b) =>
+          b.id === branchId
+            ? {
+                ...b,
+                dailyFixedCost: nonNeg(dailyFixedCost),
+                dailyRevenueTarget: nonNeg(dailyRevenueTarget),
+              }
+            : b
+        ),
+      }));
+      return;
+    }
     if (!user || accountMode !== 'owner') return;
     const path = `users/${user.uid}/branches/${branchId}`;
     void updateDoc(doc(db, `users/${user.uid}/branches`, branchId), {
@@ -2203,7 +2239,6 @@ export function BusinessProvider({ children }: { children: React.ReactNode }) {
     delta: number,
     recordExpense?: { unitCost: number; account: AccountSource; note: string }
   ) => {
-    if (!user || !ownerId) return;
     const target = stateRef.current.products.find((p) => p.id === productId);
     if (!target) return;
 
@@ -2211,6 +2246,18 @@ export function BusinessProvider({ children }: { children: React.ReactNode }) {
       target.stock === null
         ? Math.max(0, delta)
         : Math.max(0, Number((target.stock + delta).toFixed(3)));
+
+    if (localPreview) {
+      setState((prev) => ({
+        ...prev,
+        products: prev.products.map((p) =>
+          p.id === productId ? { ...p, stock: nextStock, updatedAt: new Date().toISOString() } : p
+        ),
+      }));
+      return;
+    }
+
+    if (!user || !ownerId) return;
 
     const batch = writeBatch(db);
     batch.update(doc(db, `users/${ownerId}/products`, productId), {
@@ -2485,11 +2532,33 @@ export function BusinessProvider({ children }: { children: React.ReactNode }) {
     void loadDemoData();
   };
 
+  const enterLocalPreview = () => {
+    setLocalPreview(true);
+    localPreviewRef.current = true;
+    setAccountMode('owner');
+    setStaffPreviewMode(false);
+    setState(SEED_DATA);
+    setOnboardingCompleted(true);
+    setCloudLoading(false);
+    setAuthReady(true);
+  };
+
+  const exitLocalPreview = () => {
+    setLocalPreview(false);
+    localPreviewRef.current = false;
+    setState(EMPTY_STATE);
+    setOnboardingCompleted(false);
+  };
+
   const signIn = async () => {
     await signInWithGoogle();
   };
 
   const signOut = async () => {
+    if (localPreviewRef.current) {
+      exitLocalPreview();
+      return;
+    }
     await signOutUser();
   };
 
@@ -2514,6 +2583,9 @@ export function BusinessProvider({ children }: { children: React.ReactNode }) {
         inviteStaff,
         updateStaffInvite,
         deleteStaffInvite,
+        localPreview,
+        enterLocalPreview,
+        exitLocalPreview,
         signIn,
         signOut,
         initializeEmptyBusiness,

@@ -14,6 +14,7 @@ import { computeAvailablePortions, useBusiness } from '../store/BusinessContext'
 import { PaymentMethod, Product, SalesChannel, SaleTransaction } from '../types';
 import { formatDateTime, formatIDR } from '../utils/format';
 import { Modal } from '../components/Modal';
+import { getMenuImage } from '../utils/menuMedia';
 
 interface CartItem {
   product: Product;
@@ -165,20 +166,19 @@ export function PosModule() {
     paymentMethod === 'Tunai' && !isCredit ? Math.max(0, cashReceived - grandTotal) : 0;
 
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+    <div className="kl-dash-in grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
       {/* Left: Menu Catalog */}
       <div className="lg:col-span-7 xl:col-span-8 space-y-5">
         <div className="flex flex-col gap-3.5 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-[var(--accent)]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
-              Point of Sale · {activeBranch.name}
+            <p className="text-[11px] font-semibold tracking-wide text-[var(--accent)]">
+              Kasir &amp; Pesanan · {activeBranch.name}
             </p>
-            <h1 className="mt-1.5 font-display text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-primary)]">
+            <h1 className="mt-1 font-display text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-primary)]">
               Aplikasi Kasir
             </h1>
             <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
-              Transaksi otomatis terhubung ke stok dapur, rekap penjualan, & cashflow
+              Transaksi otomatis terhubung ke stok dapur, rekap penjualan, &amp; cashflow
             </p>
           </div>
           <div className="relative w-full sm:w-72">
@@ -230,8 +230,8 @@ export function PosModule() {
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-3">
-            {filteredProducts.map((product) => {
+          <div key={selectedCategory} className="kl-dash-swap grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {filteredProducts.map((product, idx) => {
               const inCart = cart.find((i) => i.product.id === product.id);
               const avail = computeAvailablePortions(product, state.products);
               const outOfStock = avail !== null && avail <= 0;
@@ -240,6 +240,8 @@ export function PosModule() {
                 product.price > 0
                   ? Math.round(((product.price - product.hpp) / product.price) * 100)
                   : 0;
+              const menuImg = getMenuImage(product.name, product.category);
+              const staggerClass = `kl-stagger-${Math.min(6, (idx % 6) + 1)}`;
 
               return (
                 <button
@@ -247,59 +249,78 @@ export function PosModule() {
                   type="button"
                   disabled={outOfStock}
                   onClick={() => addToCart(product)}
-                  className={`fnb-card fnb-press group flex flex-col justify-between p-4 text-left ${
+                  className={`${staggerClass} fnb-card fnb-press group flex flex-col overflow-hidden text-left ${
                     outOfStock
-                      ? 'cursor-not-allowed opacity-55 hover:transform-none'
+                      ? 'cursor-not-allowed opacity-60 hover:transform-none'
                       : inCart
-                      ? 'border-[var(--accent)] ring-1 ring-[var(--accent)]/25'
+                      ? 'border-[var(--accent)] ring-1 ring-[var(--accent)]/30 shadow-[0_14px_30px_-18px_rgba(15,118,110,0.45)]'
                       : ''
                   }`}
                 >
-                  <div>
-                    <div className="flex items-start justify-between gap-2">
-                      <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
-                        {product.sku} · {product.category}
+                  {/* Editorial Food Photography Frame */}
+                  <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-900">
+                    <img
+                      src={menuImg}
+                      alt={product.name}
+                      referrerPolicy="no-referrer"
+                      className="h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0F1E32]/65 via-transparent to-transparent"
+                    />
+                    <span className="absolute bottom-2.5 left-3 font-mono text-[10px] font-medium text-white/90 tracking-wide drop-shadow-sm">
+                      {product.sku} · {product.category}
+                    </span>
+                    {inCart && (
+                      <span
+                        key={inCart.qty}
+                        className="kl-cart-pop absolute top-2.5 right-2.5 inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-[#0F766E] px-2 font-mono text-[11px] font-bold text-white shadow-md tabular-nums"
+                      >
+                        {inCart.qty}×
                       </span>
-                      {inCart && (
-                        <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--accent)] px-1.5 font-mono text-[11px] font-bold text-white tabular-nums">
-                          {inCart.qty}x
-                        </span>
-                      )}
-                    </div>
-                    <h3 className="mt-2 font-display text-base font-semibold text-[var(--text-primary)] leading-snug group-hover:text-[var(--accent)] transition-colors">
-                      {product.name}
-                    </h3>
+                    )}
+                    {outOfStock && (
+                      <span className="absolute top-2.5 left-2.5 rounded-md bg-rose-700/90 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur-xs">
+                        Habis
+                      </span>
+                    )}
                   </div>
 
-                  <div className="mt-4 flex items-end justify-between border-t border-[var(--border-subtle)] pt-3">
-                    <div>
-                      <p className="font-mono text-base font-bold text-[var(--text-primary)] tabular-nums">
-                        {formatIDR(product.price)}
-                      </p>
-                      <p className="mt-0.5 text-[11px] text-[var(--text-muted)] tabular-nums">
-                        Margin {marginPct}%
-                      </p>
-                    </div>
-                    <div className="text-right tabular-nums">
-                      {outOfStock ? (
-                        <span className="inline-flex items-center rounded-full bg-[var(--danger-soft)] px-2.5 py-0.5 text-[10px] font-semibold text-[var(--danger)]">
-                          Habis
-                        </span>
-                      ) : avail === null ? (
-                        <span className="inline-flex items-center rounded-full bg-[var(--bg-muted)] px-2.5 py-0.5 text-[10px] font-medium text-[var(--text-secondary)]">
-                          Made to order
-                        </span>
-                      ) : (
-                        <span
-                          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${
-                            lowStock
-                              ? 'bg-[var(--warning-soft)] text-[var(--warning)]'
-                              : 'bg-[var(--success-soft)] text-[var(--success)]'
-                          }`}
-                        >
-                          Siap {avail} {product.unit}
-                        </span>
-                      )}
+                  {/* Clean Card Body */}
+                  <div className="flex flex-1 flex-col justify-between p-4">
+                    <h3 className="font-display text-[15px] font-semibold text-[var(--text-primary)] leading-snug group-hover:text-[var(--accent)] transition-colors line-clamp-2">
+                      {product.name}
+                    </h3>
+
+                    <div className="mt-3 flex items-end justify-between border-t border-[var(--border-subtle)] pt-3">
+                      <div>
+                        <p className="font-mono text-base font-bold text-[var(--text-primary)] tabular-nums">
+                          {formatIDR(product.price)}
+                        </p>
+                        <p className="mt-0.5 text-[11px] text-[var(--text-muted)] tabular-nums">
+                          Margin {marginPct}%
+                        </p>
+                      </div>
+                      <div className="text-right tabular-nums">
+                        {outOfStock ? (
+                          <span className="text-[11px] font-semibold text-[var(--danger)]">
+                            Stok kosong
+                          </span>
+                        ) : avail === null ? (
+                          <span className="text-[11px] font-medium text-[var(--text-secondary)]">
+                            Made to order
+                          </span>
+                        ) : (
+                          <span
+                            className={`text-[11px] font-semibold ${
+                              lowStock ? 'text-[var(--warning)]' : 'text-[var(--success)]'
+                            }`}
+                          >
+                            Siap {avail} {product.unit}
+                          </span>
+                        )}
+                      </div>
                     </div>
                   </div>
                 </button>
@@ -594,7 +615,7 @@ export function PosModule() {
               type="button"
               disabled={cart.length === 0}
               onClick={handleCheckout}
-              className="fnb-press w-full rounded-xl bg-[var(--accent)] px-4 py-3.5 text-sm font-semibold text-white shadow-sm hover:bg-[var(--accent-hover)] disabled:cursor-not-allowed disabled:bg-[var(--bg-muted)] disabled:text-[var(--text-muted)] disabled:shadow-none disabled:hover:transform-none"
+              className="fnb-press kl-btn-shine w-full rounded-xl bg-[var(--accent)] px-4 py-3.5 text-sm font-semibold text-white shadow-sm hover:bg-[var(--accent-hover)] disabled:cursor-not-allowed disabled:bg-[var(--bg-muted)] disabled:text-[var(--text-muted)] disabled:shadow-none disabled:hover:transform-none"
             >
               {isCredit
                 ? 'Simpan sebagai Piutang'

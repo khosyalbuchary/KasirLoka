@@ -127,7 +127,7 @@ export function SalesRecapModule({ onNavigate }: SalesRecapModuleProps) {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="kl-dash-in space-y-6">
       {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
@@ -140,7 +140,7 @@ export function SalesRecapModule({ onNavigate }: SalesRecapModuleProps) {
           <select
             value={period}
             onChange={(e) => setPeriod(e.target.value as 'all' | 'month' | 'today')}
-            className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 focus:border-emerald-500 focus:outline-none"
+            className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 focus:border-[#0F766E] focus:outline-none"
           >
             <option value="month">Periode: Bulan ini</option>
             <option value="today">Periode: Hari ini</option>
@@ -157,7 +157,7 @@ export function SalesRecapModule({ onNavigate }: SalesRecapModuleProps) {
           <button
             type="button"
             onClick={() => onNavigate('pos')}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-700 whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 rounded-lg kl-btn-shine fnb-press bg-[#0F766E] px-3.5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-[#0D5E58] whitespace-nowrap"
           >
             <Plus className="h-3.5 w-3.5" />
             Input di Kasir
@@ -167,7 +167,7 @@ export function SalesRecapModule({ onNavigate }: SalesRecapModuleProps) {
 
       {/* 6 KPI Cards (2x3 Grid matching reference) */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5">
+        <div className="kl-dash-card rounded-2xl border border-slate-200/80 bg-white/90 p-5">
           <p className="text-xs font-medium text-slate-500">Total Omzet</p>
           <p className="mt-2 text-2xl font-bold text-slate-900 font-mono tabular-nums">
             {formatIDR(kpis.totalOmzet)}
@@ -176,7 +176,7 @@ export function SalesRecapModule({ onNavigate }: SalesRecapModuleProps) {
             {filteredSales.length} transaksi tercatat
           </p>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-5">
+        <div className="kl-dash-card rounded-2xl border border-slate-200/80 bg-white/90 p-5">
           <p className="text-xs font-medium text-slate-500">Total Piutang</p>
           <p className="mt-2 text-2xl font-bold text-amber-600 font-mono tabular-nums">
             {formatIDR(kpis.totalPiutang)}
@@ -185,7 +185,7 @@ export function SalesRecapModule({ onNavigate }: SalesRecapModuleProps) {
             {filteredSales.filter((s) => s.status === 'Piutang').length} invoice belum lunas
           </p>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-5">
+        <div className="kl-dash-card rounded-2xl border border-slate-200/80 bg-white/90 p-5">
           <p className="text-xs font-medium text-slate-500">Total Biaya HPP</p>
           <p className="mt-2 text-2xl font-bold text-slate-900 font-mono tabular-nums">
             {formatIDR(kpis.totalHpp)}
@@ -196,26 +196,26 @@ export function SalesRecapModule({ onNavigate }: SalesRecapModuleProps) {
               : '0% dari omzet'}
           </p>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-5">
+        <div className="kl-dash-card rounded-2xl border border-slate-200/80 bg-white/90 p-5">
           <p className="text-xs font-medium text-slate-500">Total Qty Terjual</p>
           <p className="mt-2 text-2xl font-bold text-slate-900 font-mono tabular-nums">
             {formatNumber(kpis.totalQty)}
           </p>
           <p className="mt-1 text-xs text-slate-400">Item menu terjual</p>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-5">
+        <div className="kl-dash-card rounded-2xl border border-slate-200/80 bg-white/90 p-5">
           <p className="text-xs font-medium text-slate-500">Uang Laci (Tunai)</p>
           <p className="mt-2 text-2xl font-bold text-slate-900 font-mono tabular-nums">
             {formatIDR(kpis.cashInDrawer)}
           </p>
           <p className="mt-1 text-xs text-slate-400">Penerimaan kas tunai periode terpilih</p>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-5">
+        <div className="kl-dash-card rounded-2xl border border-slate-200/80 bg-white/90 p-5">
           <p className="text-xs font-medium text-slate-500">Gross Profit</p>
-          <p className="mt-2 text-2xl font-bold text-emerald-700 font-mono tabular-nums">
+          <p className="mt-2 text-2xl font-bold text-[#0F766E] font-mono tabular-nums">
             {formatIDR(kpis.grossProfit)}
           </p>
-          <p className="mt-1 text-xs text-emerald-700 tabular-nums">
+          <p className="mt-1 text-xs text-[#0F766E] tabular-nums">
             Margin kotor{' '}
             {kpis.totalOmzet > 0
               ? `${((kpis.grossProfit / kpis.totalOmzet) * 100).toFixed(1)}%`
@@ -225,7 +225,7 @@ export function SalesRecapModule({ onNavigate }: SalesRecapModuleProps) {
       </div>
 
       {/* Filter Panel + Table */}
-      <div className="rounded-2xl border border-slate-200 bg-white">
+      <div className="kl-dash-card rounded-2xl border border-slate-200/80 bg-white/90">
         <div className="border-b border-slate-200 p-5 space-y-4">
           {/* Top toolbar row */}
           <div className="flex flex-wrap items-center gap-2.5">
@@ -235,7 +235,7 @@ export function SalesRecapModule({ onNavigate }: SalesRecapModuleProps) {
                 setBranchScope(e.target.value);
                 if (e.target.value !== 'all') setActiveBranch(e.target.value);
               }}
-              className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-800 focus:border-emerald-500 focus:outline-none"
+              className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-800 focus:border-[#0F766E] focus:outline-none"
             >
               <option value="all">Semua Cabang / Event</option>
               {state.branches.map((b) => (
@@ -252,14 +252,14 @@ export function SalesRecapModule({ onNavigate }: SalesRecapModuleProps) {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Cari no invoice, pelanggan, atau nama produk..."
-                className="w-full rounded-lg border border-slate-200 bg-white py-2 pl-8 pr-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none"
+                className="w-full rounded-lg border border-slate-200 bg-white py-2 pl-8 pr-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-[#0F766E] focus:outline-none"
               />
             </div>
 
             <select
               value={cashierFilter}
               onChange={(e) => setCashierFilter(e.target.value)}
-              className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 focus:border-emerald-500 focus:outline-none"
+              className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 focus:border-[#0F766E] focus:outline-none"
             >
               {cashiers.map((c) => (
                 <option key={c} value={c}>
@@ -271,7 +271,7 @@ export function SalesRecapModule({ onNavigate }: SalesRecapModuleProps) {
             <select
               value={shiftFilter}
               onChange={(e) => setShiftFilter(e.target.value)}
-              className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 focus:border-emerald-500 focus:outline-none"
+              className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 focus:border-[#0F766E] focus:outline-none"
             >
               <option value="Semua">Shift: Semua</option>
               <option value="Pagi">Shift Pagi</option>
@@ -337,7 +337,7 @@ export function SalesRecapModule({ onNavigate }: SalesRecapModuleProps) {
                   onClick={() => setChannelFilter(ch)}
                   className={`rounded-lg px-3 py-1.5 font-medium transition-colors whitespace-nowrap tabular-nums ${
                     active
-                      ? 'bg-emerald-600 text-white'
+                      ? 'bg-[#0F766E] text-white'
                       : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
                   }`}
                 >
@@ -359,7 +359,7 @@ export function SalesRecapModule({ onNavigate }: SalesRecapModuleProps) {
               <button
                 type="button"
                 onClick={() => onNavigate('pos')}
-                className="mt-3 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700"
+                className="mt-3 rounded-lg bg-[#0F766E] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0D5E58]"
               >
                 Buat Transaksi Pertama di Kasir
               </button>
@@ -383,7 +383,7 @@ export function SalesRecapModule({ onNavigate }: SalesRecapModuleProps) {
                   const gross = tx.total - tx.totalHpp;
                   const itemQty = tx.items.reduce((s, i) => s + i.qty, 0);
                   return (
-                    <tr key={tx.id} className="hover:bg-slate-50/80 transition-colors">
+                    <tr key={tx.id} className="kl-row-hover">
                       <td className="px-5 py-3.5 whitespace-nowrap">
                         <p className="font-mono font-semibold text-slate-900">{tx.invoiceNo}</p>
                         <p className="text-[11px] text-slate-500">
@@ -407,12 +407,12 @@ export function SalesRecapModule({ onNavigate }: SalesRecapModuleProps) {
                       <td className="px-4 py-3.5 text-right font-mono text-slate-500 tabular-nums whitespace-nowrap">
                         {formatIDR(tx.totalHpp)}
                       </td>
-                      <td className="px-4 py-3.5 text-right font-mono font-semibold text-emerald-700 tabular-nums whitespace-nowrap">
+                      <td className="px-4 py-3.5 text-right font-mono font-semibold text-[#0F766E] tabular-nums whitespace-nowrap">
                         {formatIDR(gross)}
                       </td>
                       <td className="px-4 py-3.5 whitespace-nowrap">
                         {tx.status === 'Lunas' ? (
-                          <span className="font-medium text-emerald-700">Lunas</span>
+                          <span className="font-medium text-[#0F766E]">Lunas</span>
                         ) : (
                           <div>
                             <span className="font-semibold text-amber-600">Piutang</span>
@@ -428,7 +428,7 @@ export function SalesRecapModule({ onNavigate }: SalesRecapModuleProps) {
                             <button
                               type="button"
                               onClick={() => markSalePaid(tx.id, 'Bank')}
-                              className="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 hover:bg-emerald-100"
+                              className="inline-flex items-center gap-1 rounded-md border border-teal-200/80 bg-teal-50/70 px-2.5 py-1 text-[11px] font-semibold text-[#0F766E] hover:bg-emerald-100"
                             >
                               <CheckCircle2 className="h-3 w-3" />
                               Lunasi
@@ -520,7 +520,7 @@ export function SalesRecapModule({ onNavigate }: SalesRecapModuleProps) {
                 <span>Total Tagihan</span>
                 <span>{formatIDR(selectedSale.total)}</span>
               </div>
-              <div className="flex justify-between text-emerald-700 font-semibold">
+              <div className="flex justify-between text-[#0F766E] font-semibold">
                 <span>Laba Kotor (Omzet − HPP)</span>
                 <span>{formatIDR(selectedSale.total - selectedSale.totalHpp)}</span>
               </div>

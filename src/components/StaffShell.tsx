@@ -160,7 +160,7 @@ function StaffProductionWasteView() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="kl-dash-in space-y-6">
       {/* Operational Summary Strip (Zero Financial Values) */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="fnb-card p-5 flex items-start justify-between">

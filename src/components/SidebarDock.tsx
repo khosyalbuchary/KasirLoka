@@ -4,9 +4,9 @@ import {
   ChevronLeft,
   ChevronRight,
   Database,
+  LayoutGrid,
   LogOut,
   Search,
-  Sparkles,
   Star,
   Waves,
   X,
@@ -215,9 +215,9 @@ export function SidebarDock({
                   className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] font-bold tabular-nums ${
                     item.id === 'kitchen'
                       ? active
-                        ? 'bg-[#14263E] text-white'
-                        : 'bg-sky-400/25 text-sky-200 animate-pulse'
-                      : 'bg-amber-400/25 text-amber-200'
+                        ? 'bg-[#0F1E32] text-white'
+                        : 'bg-teal-400/20 text-teal-200 border border-teal-300/25'
+                      : 'bg-amber-400/20 text-amber-200 border border-amber-300/25'
                   }`}
                 >
                   {badge}
@@ -297,16 +297,16 @@ export function SidebarDock({
           onClick={() => handleSelect('overview')}
           className="group flex items-center gap-2.5 min-w-0 cursor-pointer"
         >
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#14263E] shadow-md transition-transform duration-200 group-hover:rotate-6 group-hover:scale-105">
-            <Sparkles className="h-4 w-4" />
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#0F1E32] shadow-sm">
+            <LayoutGrid className="h-4 w-4 text-[#0F766E]" />
           </div>
           {!collapsed && (
             <div className="text-left min-w-0">
-              <span className="block truncate font-display text-sm font-extrabold text-white leading-none">
+              <span className="block truncate font-display text-sm font-bold text-white leading-none">
                 KasirLoka
               </span>
-              <span className="mt-1 block truncate text-[9px] font-bold uppercase tracking-[0.16em] text-sky-200">
-                Smart F&amp;B Cloud
+              <span className="mt-1 block truncate text-[10px] font-medium text-slate-400">
+                Operasional F&amp;B
               </span>
             </div>
           )}
@@ -341,19 +341,16 @@ export function SidebarDock({
               onClick={() => handleSelect('overview')}
               className="w-full rounded-2xl border border-white/15 bg-white/[0.07] p-3 text-left transition hover:-translate-y-0.5 hover:border-sky-300/45 cursor-pointer"
             >
-              <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-sky-200">
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                  Live BEP
-                </span>
-                <span className="font-mono text-white">{bepPercent}%</span>
+              <div className="flex items-center justify-between text-[10px] font-semibold text-teal-200">
+                <span>BEP Hari Ini</span>
+                <span className="font-mono text-white tabular-nums">{bepPercent}%</span>
               </div>
-              <p className="mt-1 font-mono text-sm font-extrabold text-white tabular-nums">
+              <p className="mt-1 font-mono text-sm font-bold text-white tabular-nums">
                 {formatIDR(todayRevenue)}
               </p>
-              <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/15">
+              <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-sky-300 to-emerald-300 transition-all duration-500"
+                  className="h-full rounded-full bg-teal-400 transition-all duration-500"
                   style={{ width: `${Math.min(100, Math.max(4, bepPercent))}%` }}
                 />
               </div>

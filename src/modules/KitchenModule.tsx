@@ -12,6 +12,7 @@ import {
 import { useBusiness } from '../store/BusinessContext';
 import { KitchenStatus, KitchenTicket, ModuleId, TableStatus } from '../types';
 import { formatDateTime } from '../utils/format';
+import { FNB_HERO_BACKDROP } from '../utils/menuMedia';
 
 interface KitchenModuleProps {
   onNavigate: (mod: ModuleId) => void;
@@ -153,68 +154,101 @@ export function KitchenModule({ onNavigate }: KitchenModuleProps) {
   );
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-[var(--accent)]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
-            Kitchen Display & Floor · {activeBranch.name}
-          </p>
-          <h1 className="mt-1.5 font-display text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-primary)]">
-            Layar Dapur (KDS) & Peta Meja
-          </h1>
-          <p className="mt-0.5 text-xs text-[var(--text-secondary)] tabular-nums">
-            Alur pesanan real-time dari kasir ke dapur · {activeCount} antrean aktif ·{' '}
-            {completedCount} selesai hari ini
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div className="inline-flex rounded-xl bg-[var(--bg-muted)] p-1">
-            <button
-              type="button"
-              onClick={() => setViewMode('kds')}
-              className={`fnb-press inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition-all whitespace-nowrap ${
-                viewMode === 'kds'
-                  ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-sm'
-                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-              }`}
-            >
-              <ChefHat className="h-3.5 w-3.5" />
-              <span>Layar Dapur ({activeCount})</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode('tables')}
-              className={`fnb-press inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition-all whitespace-nowrap ${
-                viewMode === 'tables'
-                  ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-sm'
-                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-              }`}
-            >
-              <LayoutGrid className="h-3.5 w-3.5" />
-              <span>
-                Peta Meja ({state.tables.filter((t) => t.status !== 'kosong').length}/
-                {state.tables.length})
+    <div className="kl-dash-in space-y-6">
+      {/* Editorial Kitchen Banner with Live Completion Progress */}
+      <section className="relative overflow-hidden rounded-3xl border border-[#1E344F] bg-[#0F1E32] p-6 sm:p-7 text-white shadow-[0_20px_44px_-26px_rgba(15,30,50,0.55)]">
+        <img
+          src={FNB_HERO_BACKDROP}
+          alt=""
+          aria-hidden="true"
+          referrerPolicy="no-referrer"
+          className="kl-kenburns pointer-events-none absolute inset-0 h-full w-full object-cover opacity-30"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0B1626]/95 via-[#0F1E32]/85 to-[#0E2433]/65"
+        />
+        <div aria-hidden="true" className="kl-hero-rim pointer-events-none absolute inset-x-0 top-0 h-[1.5px]" />
+        <div aria-hidden="true" className="kl-hero-beam" />
+        <div className="relative z-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+          <div className="min-w-0 max-w-xl space-y-2.5">
+            <p className="text-[11px] font-semibold tracking-wide text-teal-300">
+              Kitchen Display &amp; Peta Meja · {activeBranch.name}
+            </p>
+            <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-white">
+              Layar Dapur (KDS) &amp; Peta Meja
+            </h1>
+            <p className="text-xs text-slate-300 tabular-nums">
+              {activeCount} antrean aktif · {completedCount} selesai hari ini ·{' '}
+              {state.tables.filter((t) => t.status !== 'kosong').length}/{state.tables.length} meja terisi
+            </p>
+            <div className="pt-1 flex items-center gap-3 max-w-sm">
+              <div className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-white/15">
+                <div
+                  className="kl-dash-bar-sheen relative h-full overflow-hidden rounded-full bg-teal-400 transition-all duration-700"
+                  style={{
+                    width: `${
+                      branchTickets.length > 0
+                        ? Math.max(8, Math.round((completedCount / branchTickets.length) * 100))
+                        : 100
+                    }%`,
+                  }}
+                />
+              </div>
+              <span className="font-mono text-[11px] font-semibold text-teal-200 tabular-nums">
+                {branchTickets.length > 0
+                  ? `${Math.round((completedCount / branchTickets.length) * 100)}% selesai`
+                  : 'Semua siap'}
               </span>
-            </button>
+            </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => onNavigate('pos')}
-            className="fnb-press inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent)] px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[var(--accent-hover)] whitespace-nowrap"
-          >
-            <ShoppingCart className="h-3.5 w-3.5" />
-            <span>Order Baru</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <div className="inline-flex rounded-xl border border-white/15 bg-white/10 p-1 backdrop-blur-sm">
+              <button
+                type="button"
+                onClick={() => setViewMode('kds')}
+                className={`fnb-press inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition-all whitespace-nowrap ${
+                  viewMode === 'kds'
+                    ? 'bg-white text-[#0F1E32] shadow-sm'
+                    : 'text-slate-200 hover:text-white'
+                }`}
+              >
+                <ChefHat className="h-3.5 w-3.5" />
+                <span>Layar Dapur ({activeCount})</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode('tables')}
+                className={`fnb-press inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition-all whitespace-nowrap ${
+                  viewMode === 'tables'
+                    ? 'bg-white text-[#0F1E32] shadow-sm'
+                    : 'text-slate-200 hover:text-white'
+                }`}
+              >
+                <LayoutGrid className="h-3.5 w-3.5" />
+                <span>
+                  Peta Meja ({state.tables.filter((t) => t.status !== 'kosong').length}/
+                  {state.tables.length})
+                </span>
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => onNavigate('pos')}
+              className="fnb-press kl-btn-shine inline-flex items-center gap-1.5 rounded-xl bg-[#0F766E] px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[#0D5E58] whitespace-nowrap"
+            >
+              <ShoppingCart className="h-3.5 w-3.5" />
+              <span>Order Baru</span>
+            </button>
+          </div>
         </div>
-      </div>
+      </section>
 
       {/* MODE 1: KDS KANBAN BOARD */}
       {viewMode === 'kds' ? (
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+        <div key="kds-view" className="kl-dash-swap grid grid-cols-1 gap-5 lg:grid-cols-3">
           {columns.map((col) => {
             const list = branchTickets.filter((t) => t.status === col.status);
             return (
@@ -251,7 +285,7 @@ export function KitchenModule({ onNavigate }: KitchenModuleProps) {
         </div>
       ) : (
         /* MODE 2: DINE-IN TABLE FLOOR BOARD */
-        <div className="space-y-5">
+        <div key="tables-view" className="kl-dash-swap space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="inline-flex flex-wrap items-center gap-1 rounded-xl bg-[var(--bg-muted)] p-1 text-xs">
               {(['Semua', 'Indoor', 'Outdoor', 'Bar'] as const).map((z) => (

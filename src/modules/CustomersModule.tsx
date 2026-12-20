@@ -147,7 +147,7 @@ export function CustomersModule() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="kl-dash-in space-y-6">
       {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
@@ -168,7 +168,7 @@ export function CustomersModule() {
           <button
             type="button"
             onClick={() => setIsAddOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-700 whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 rounded-lg kl-btn-shine fnb-press bg-[#0F766E] px-3.5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-[#0D5E58] whitespace-nowrap"
           >
             <Plus className="h-3.5 w-3.5" />
             Tambah {activeTab === 'customers' ? 'Pelanggan' : 'Supplier'}
@@ -178,8 +178,8 @@ export function CustomersModule() {
 
       {/* 2 Summary KPI Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div className="flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-5">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+        <div className="flex items-center gap-4 kl-dash-card rounded-2xl border border-slate-200/80 bg-white/90 p-5">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-[#0F1E32]">
             <Users className="h-5 w-5" />
           </div>
           <div>
@@ -189,8 +189,8 @@ export function CustomersModule() {
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-5">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+        <div className="flex items-center gap-4 kl-dash-card rounded-2xl border border-slate-200/80 bg-white/90 p-5">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-teal-50/70 text-[#0F766E]">
             <Award className="h-5 w-5" />
           </div>
           <div>
@@ -203,7 +203,7 @@ export function CustomersModule() {
       </div>
 
       {/* Loyalty Tier Section matching reference */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4">
+      <div className="kl-dash-card rounded-2xl border border-slate-200/80 bg-white/90 p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-sm font-semibold text-slate-900">
@@ -222,7 +222,7 @@ export function CustomersModule() {
                 onChange={(e) =>
                   updateLoyaltyConfig({ ...state.loyalty, enabled: e.target.checked })
                 }
-                className="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+                className="h-4 w-4 rounded border-slate-300 text-[#0F766E] focus:ring-emerald-500"
               />
             </label>
             <button
@@ -266,7 +266,7 @@ export function CustomersModule() {
       </div>
 
       {/* Main Directory Card */}
-      <div className="rounded-2xl border border-slate-200 bg-white">
+      <div className="kl-dash-card rounded-2xl border border-slate-200/80 bg-white/90">
         <div className="border-b border-slate-200 p-5 space-y-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1">
@@ -275,7 +275,7 @@ export function CustomersModule() {
                 onClick={() => setActiveTab('customers')}
                 className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold transition-colors whitespace-nowrap ${
                   activeTab === 'customers'
-                    ? 'bg-emerald-600 text-white'
+                    ? 'bg-[#0F766E] text-white'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -287,7 +287,7 @@ export function CustomersModule() {
                 onClick={() => setActiveTab('suppliers')}
                 className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold transition-colors whitespace-nowrap ${
                   activeTab === 'suppliers'
-                    ? 'bg-emerald-600 text-white'
+                    ? 'bg-[#0F766E] text-white'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -307,7 +307,7 @@ export function CustomersModule() {
                     ? 'Cari nama, telepon, atau email pelanggan...'
                     : 'Cari nama supplier, PIC, atau kategori...'
                 }
-                className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none"
+                className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-[#0F766E] focus:outline-none"
               />
             </div>
           </div>
@@ -336,7 +336,7 @@ export function CustomersModule() {
         {/* Table */}
         <div className="overflow-x-auto">
           {activeTab === 'customers' ? (
-            <table className="w-full text-left text-xs">
+            <table key="cust-tbl" className="kl-dash-swap w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-slate-200 bg-slate-50/70 text-[11px] font-semibold text-slate-500">
                   <th className="px-5 py-3">Pelanggan</th>
@@ -351,7 +351,7 @@ export function CustomersModule() {
                 {filteredCustomers.map((c) => {
                   const tierInfo = getCustomerTier(c.totalSpent);
                   return (
-                    <tr key={c.id} className="hover:bg-slate-50/80 transition-colors">
+                    <tr key={c.id} className="kl-row-hover">
                       <td className="px-5 py-3.5">
                         <p className="font-semibold text-slate-900">{c.name}</p>
                         {c.notes && <p className="text-[11px] text-slate-500">{c.notes}</p>}
@@ -401,7 +401,7 @@ export function CustomersModule() {
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {filteredSuppliers.map((s) => (
-                  <tr key={s.id} className="hover:bg-slate-50/80 transition-colors">
+                  <tr key={s.id} className="kl-row-hover">
                     <td className="px-5 py-3.5 font-semibold text-slate-900">{s.name}</td>
                     <td className="px-4 py-3.5 whitespace-nowrap">
                       <p className="text-slate-800">{s.contactPerson}</p>
@@ -412,7 +412,7 @@ export function CustomersModule() {
                       {formatIDR(s.totalPurchased)}
                     </td>
                     <td className="px-4 py-3.5 text-right font-mono tabular-nums">
-                      <span className={s.outstandingDebt > 0 ? 'font-semibold text-amber-600' : 'text-emerald-700'}>
+                      <span className={s.outstandingDebt > 0 ? 'font-semibold text-amber-600' : 'text-[#0F766E]'}>
                         {s.outstandingDebt > 0 ? formatIDR(s.outstandingDebt) : 'Lunas'}
                       </span>
                     </td>
@@ -443,7 +443,7 @@ export function CustomersModule() {
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full rounded-lg border border-slate-200 px-3 py-2 focus:border-emerald-500 focus:outline-none"
+              className="w-full rounded-lg border border-slate-200 px-3 py-2 focus:border-[#0F766E] focus:outline-none"
             />
           </div>
           <div className="grid grid-cols-2 gap-3">
@@ -454,7 +454,7 @@ export function CustomersModule() {
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="0812-xxxx-xxxx"
-                className="w-full rounded-lg border border-slate-200 px-3 py-2 focus:border-emerald-500 focus:outline-none"
+                className="w-full rounded-lg border border-slate-200 px-3 py-2 focus:border-[#0F766E] focus:outline-none"
               />
             </div>
             <div>
@@ -465,7 +465,7 @@ export function CustomersModule() {
                 type="text"
                 value={emailOrContact}
                 onChange={(e) => setEmailOrContact(e.target.value)}
-                className="w-full rounded-lg border border-slate-200 px-3 py-2 focus:border-emerald-500 focus:outline-none"
+                className="w-full rounded-lg border border-slate-200 px-3 py-2 focus:border-[#0F766E] focus:outline-none"
               />
             </div>
           </div>
@@ -480,7 +480,7 @@ export function CustomersModule() {
               placeholder={
                 activeTab === 'customers' ? 'Contoh: Pesan tanpa daun bawang' : 'Contoh: Daging & Seafood'
               }
-              className="w-full rounded-lg border border-slate-200 px-3 py-2 focus:border-emerald-500 focus:outline-none"
+              className="w-full rounded-lg border border-slate-200 px-3 py-2 focus:border-[#0F766E] focus:outline-none"
             />
           </div>
           <div className="flex justify-end gap-2 pt-2">
@@ -493,7 +493,7 @@ export function CustomersModule() {
             </button>
             <button
               type="submit"
-              className="rounded-lg bg-emerald-600 px-4 py-2 font-semibold text-white hover:bg-emerald-700"
+              className="rounded-lg bg-[#0F766E] px-4 py-2 font-semibold text-white hover:bg-[#0D5E58]"
             >
               Simpan
             </button>
@@ -561,7 +561,7 @@ export function CustomersModule() {
                 updateLoyaltyConfig(tierDraft);
                 setIsTierModalOpen(false);
               }}
-              className="rounded-lg bg-emerald-600 px-4 py-2 font-semibold text-white hover:bg-emerald-700"
+              className="rounded-lg bg-[#0F766E] px-4 py-2 font-semibold text-white hover:bg-[#0D5E58]"
             >
               Simpan Aturan Tier
             </button>

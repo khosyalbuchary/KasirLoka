@@ -6,10 +6,130 @@
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
+/* =========================================================
+ * Cohesive Live Atmosphere Themes (data-kl-theme)
+ * =======================================================*/
+:root,
+[data-kl-theme="teal"] {
+  --bg-app: #edf2f6;
+  --bg-surface: rgba(255, 255, 255, 0.86);
+  --bg-muted: #e8eef3;
+  --border-subtle: rgba(15, 30, 50, 0.1);
+  --border-strong: rgba(15, 118, 110, 0.34);
+
+  --text-primary: #0d1b2d;
+  --text-secondary: #43556b;
+  --text-muted: #61748a;
+
+  --accent: #0f766e;
+  --accent-hover: #0b5f58;
+  --accent-soft: #e6f7f5;
+  --accent-glow: rgba(20, 184, 166, 0.38);
+  --accent-bright: #2dd4bf;
+  --accent-secondary: #38bdf8;
+  --accent-warm: #f59e0b;
+
+  --sb-base: #0b192c;
+  --sb-deep: #071220;
+  --sb-glow-a: rgba(45, 212, 191, 0.38);
+  --sb-glow-b: rgba(56, 189, 248, 0.3);
+  --sb-glow-c: rgba(251, 191, 36, 0.18);
+
+  --canvas-a: rgba(20, 184, 166, 0.16);
+  --canvas-b: rgba(56, 189, 248, 0.13);
+  --canvas-c: rgba(245, 158, 11, 0.09);
+
+  --success: #047857;
+  --success-soft: #ecfdf5;
+  --warning: #b45309;
+  --warning-soft: #fffbeb;
+  --danger: #be123c;
+  --danger-soft: #fff1f2;
+}
+
+[data-kl-theme="espresso"] {
+  --bg-app: #f3efe9;
+  --bg-surface: rgba(255, 253, 250, 0.88);
+  --bg-muted: #ece5dc;
+  --border-subtle: rgba(45, 30, 18, 0.1);
+  --border-strong: rgba(180, 105, 42, 0.34);
+
+  --text-primary: #1f1712;
+  --text-secondary: #5a483b;
+  --text-muted: #7a6657;
+
+  --accent: #9a5b28;
+  --accent-hover: #7d481e;
+  --accent-soft: #faf1e6;
+  --accent-glow: rgba(217, 138, 62, 0.4);
+  --accent-bright: #f5b971;
+  --accent-secondary: #d4a373;
+  --accent-warm: #e09f3e;
+
+  --sb-base: #1f1612;
+  --sb-deep: #140e0b;
+  --sb-glow-a: rgba(245, 185, 113, 0.34);
+  --sb-glow-b: rgba(196, 135, 84, 0.28);
+  --sb-glow-c: rgba(254, 243, 199, 0.16);
+
+  --canvas-a: rgba(217, 138, 62, 0.16);
+  --canvas-b: rgba(168, 120, 74, 0.12);
+  --canvas-c: rgba(245, 198, 118, 0.12);
+
+  --success: #2f6f4e;
+  --success-soft: #ecf7f1;
+  --warning: #b45309;
+  --warning-soft: #fff8eb;
+  --danger: #b4233c;
+  --danger-soft: #fff1f2;
+}
+
+[data-kl-theme="aurora"] {
+  --bg-app: #edf0f7;
+  --bg-surface: rgba(255, 255, 255, 0.86);
+  --bg-muted: #e6ebf5;
+  --border-subtle: rgba(20, 30, 58, 0.1);
+  --border-strong: rgba(56, 98, 186, 0.32);
+
+  --text-primary: #0e172d;
+  --text-secondary: #43506d;
+  --text-muted: #627191;
+
+  --accent: #1d5ca8;
+  --accent-hover: #174987;
+  --accent-soft: #eaf2fd;
+  --accent-glow: rgba(59, 130, 246, 0.38);
+  --accent-bright: #60a5fa;
+  --accent-secondary: #2dd4bf;
+  --accent-warm: #a78bfa;
+
+  --sb-base: #0c1630;
+  --sb-deep: #070e20;
+  --sb-glow-a: rgba(96, 165, 250, 0.38);
+  --sb-glow-b: rgba(45, 212, 191, 0.3);
+  --sb-glow-c: rgba(167, 139, 250, 0.22);
+
+  --canvas-a: rgba(59, 130, 246, 0.15);
+  --canvas-b: rgba(45, 212, 191, 0.13);
+  --canvas-c: rgba(167, 139, 250, 0.1);
+
+  --success: #047857;
+  --success-soft: #ecfdf5;
+  --warning: #b45309;
+  --warning-soft: #fffbeb;
+  --danger: #be123c;
+  --danger-soft: #fff1f2;
+}
+
 @layer base {
   html {
     font-family: var(--font-sans);
+    background-color: var(--bg-app);
+    color: var(--text-primary);
     scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    transition: background-color 420ms ease;
   }
 
   h1, h2, .font-display {
@@ -18,6 +138,25 @@
 
   .tabular-nums {
     font-variant-numeric: tabular-nums;
+  }
+
+  /* Springy, joyful, unmistakable tactile motion on every control */
+  button:not(:disabled),
+  a[href],
+  select {
+    transition-property: transform, background-color, border-color, color, box-shadow, opacity, filter;
+    transition-duration: 240ms;
+    transition-timing-function: cubic-bezier(0.34, 1.46, 0.64, 1);
+  }
+
+  button:not(:disabled):hover {
+    transform: translateY(-1.5px);
+  }
+
+  button:not(:disabled):active {
+    transform: translateY(0.5px) scale(0.955);
+    transition-duration: 85ms;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
 
@@ -31,12 +170,655 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: rgba(100, 116, 139, 0.42);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: rgba(71, 85, 105, 0.68);
+}
+
+/* =========================================================
+ * Vivid Volumetric Light Keyframes
+ * =======================================================*/
+@keyframes klAuroraDrift1 {
+  0%, 100% { transform: translate3d(-12%, -10%, 0) scale(1) rotate(0deg); opacity: 0.72; }
+  33% { transform: translate3d(18%, 8%, 0) scale(1.18) rotate(8deg); opacity: 0.96; }
+  66% { transform: translate3d(4%, 22%, 0) scale(1.06) rotate(-6deg); opacity: 0.82; }
+}
+
+@keyframes klAuroraDrift2 {
+  0%, 100% { transform: translate3d(14%, 12%, 0) scale(1.06) rotate(0deg); opacity: 0.62; }
+  50% { transform: translate3d(-18%, -14%, 0) scale(1.22) rotate(-10deg); opacity: 0.9; }
+}
+
+@keyframes klAuroraDrift3 {
+  0%, 100% { transform: translate3d(-6%, 8%, 0) scale(0.96); opacity: 0.45; }
+  50% { transform: translate3d(16%, -16%, 0) scale(1.18); opacity: 0.78; }
+}
+
+@keyframes klSidebarShaft {
+  0% { transform: translate3d(-135%, -8%, 0) rotate(22deg); opacity: 0; }
+  22% { opacity: 0.8; }
+  68% { opacity: 0.35; }
+  100% { transform: translate3d(210%, 10%, 0) rotate(22deg); opacity: 0; }
+}
+
+@keyframes klSidebarGlowBorder {
+  0%, 100% { opacity: 0.35; transform: translateY(0%); }
+  50% { opacity: 0.95; transform: translateY(18%); }
+}
+
+@keyframes klBrandHalo {
+  0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.55; }
+  50% { transform: scale(1.14) rotate(180deg); opacity: 0.92; }
+}
+
+@keyframes klRaySweepA {
+  0%, 100% { transform: rotate(24deg) translate3d(-40px, 0, 0); opacity: 0.58; }
+  50% { transform: rotate(24deg) translate3d(90px, 0, 0); opacity: 0.95; }
+}
+
+@keyframes klRaySweepB {
+  0%, 100% { transform: rotate(24deg) translate3d(60px, 0, 0); opacity: 0.42; }
+  50% { transform: rotate(24deg) translate3d(-60px, 0, 0); opacity: 0.84; }
+}
+
+@keyframes klBokehRise {
+  0% { transform: translate3d(0, 24px, 0) scale(0.85); opacity: 0; }
+  22% { opacity: 0.72; }
+  78% { opacity: 0.52; }
+  100% { transform: translate3d(18px, -110px, 0) scale(1.12); opacity: 0; }
+}
+
+@keyframes klHeroLightSweep {
+  0% { transform: translateX(-140%) skewX(-20deg); opacity: 0; }
+  18% { opacity: 0.92; }
+  55% { opacity: 0.32; }
+  100% { transform: translateX(280%) skewX(-20deg); opacity: 0; }
+}
+
+@keyframes klLightRipple {
+  0% { transform: scale(0.12); opacity: 0.72; }
+  65% { opacity: 0.28; }
+  100% { transform: scale(1.95); opacity: 0; }
+}
+
+@keyframes klLightRippleRing {
+  0% { transform: scale(0.2); opacity: 0.78; }
+  100% { transform: scale(2.15); opacity: 0; }
+}
+
+@keyframes klKenBurnsSlow {
+  0%, 100% { transform: scale(1.03) translate3d(0, 0, 0); }
+  50% { transform: scale(1.12) translate3d(-1.6%, -1%, 0); }
+}
+
+@keyframes klBorderGlowBreathe {
+  0%, 100% { opacity: 0.48; }
+  50% { opacity: 1; }
+}
+
+@keyframes klIconFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-2px); }
+}
+
+@keyframes klActivePillGlow {
+  0%, 100% { box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.52), 0 0 0 1px rgba(255, 255, 255, 0.45), 0 0 18px -4px var(--accent-glow); }
+  50% { box-shadow: 0 12px 28px -10px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.75), 0 0 26px -2px var(--accent-glow); }
+}
+
+@keyframes klProgressFlow {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+
+/* =========================================================
+ * Canvas, Sidebar Volumetric Light & Bokeh Layers
+ * =======================================================*/
+.kl-app-canvas {
+  background-color: var(--bg-app);
+  background-image:
+    radial-gradient(ellipse 60% 50% at 10% 8%, var(--canvas-a), transparent 65%),
+    radial-gradient(ellipse 55% 48% at 92% 16%, var(--canvas-b), transparent 68%),
+    radial-gradient(ellipse 50% 45% at 72% 90%, var(--canvas-c), transparent 70%);
+  transition: background-color 420ms ease;
+}
+
+.kl-canvas-dots {
+  background-image: radial-gradient(rgba(15, 30, 50, 0.085) 1px, transparent 1px);
+  background-size: 26px 26px;
+  mask-image: radial-gradient(ellipse 92% 85% at 50% 25%, #000 35%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 92% 85% at 50% 25%, #000 35%, transparent 100%);
+}
+
+.kl-sidebar-live {
+  --sbx: 50%;
+  --sby: 24%;
+  background: linear-gradient(175deg, var(--sb-base) 0%, var(--sb-deep) 56%, var(--sb-base) 100%);
+  transition: background 420ms ease, width 280ms cubic-bezier(0.34, 1.26, 0.64, 1);
+}
+
+.kl-sb-aurora-1 {
+  background: radial-gradient(circle, var(--sb-glow-a) 0%, transparent 66%);
+  filter: blur(42px);
+  animation: klAuroraDrift1 11s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.kl-sb-aurora-2 {
+  background: radial-gradient(circle, var(--sb-glow-b) 0%, transparent 68%);
+  filter: blur(48px);
+  animation: klAuroraDrift2 14s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.kl-sb-aurora-3 {
+  background: radial-gradient(circle, var(--sb-glow-c) 0%, transparent 68%);
+  filter: blur(40px);
+  animation: klAuroraDrift3 12s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.kl-sb-shaft {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.06) 35%,
+    var(--sb-glow-a) 50%,
+    rgba(255, 255, 255, 0.14) 60%,
+    transparent 100%
+  );
+  filter: blur(18px);
+  animation: klSidebarShaft 7.8s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.kl-sb-spotlight {
+  background: radial-gradient(
+    240px circle at var(--sbx) var(--sby),
+    var(--sb-glow-a),
+    transparent 68%
+  );
+  opacity: 0.42;
+  transition: opacity 260ms ease;
+}
+
+.kl-sidebar-live:hover .kl-sb-spotlight {
+  opacity: 0.78;
+}
+
+.kl-sb-edge-light {
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    var(--accent-bright) 32%,
+    var(--accent-secondary) 55%,
+    transparent 100%
+  );
+  animation: klSidebarGlowBorder 6s ease-in-out infinite;
+}
+
+.kl-brand-halo {
+  background: conic-gradient(
+    from 0deg,
+    var(--accent-bright),
+    var(--accent-secondary),
+    var(--accent-warm),
+    var(--accent-bright)
+  );
+  filter: blur(6px);
+  animation: klBrandHalo 7.5s linear infinite;
+}
+
+.kl-nav-active {
+  animation: klActivePillGlow 3.6s ease-in-out infinite;
+}
+
+.kl-nav-row:hover .kl-nav-icon {
+  transform: scale(1.16) rotate(-6deg);
+}
+
+.kl-nav-icon {
+  transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 220ms ease, color 220ms ease;
+}
+
+.kl-bep-progress-flow {
+  background: linear-gradient(
+    90deg,
+    var(--accent-bright),
+    var(--accent-secondary),
+    var(--accent-warm),
+    var(--accent-bright)
+  );
+  background-size: 200% 100%;
+  animation: klProgressFlow 4.2s linear infinite;
+}
+
+.kl-light-ray-a {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.62) 38%,
+    var(--canvas-a) 56%,
+    transparent 100%
+  );
+  filter: blur(30px);
+  animation: klRaySweepA 12s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.kl-light-ray-b {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--canvas-c) 45%,
+    rgba(255, 255, 255, 0.52) 62%,
+    transparent 100%
+  );
+  filter: blur(34px);
+  animation: klRaySweepB 16s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.kl-bokeh {
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.85) 0%, var(--canvas-a) 52%, transparent 76%);
+  filter: blur(2px);
+  animation: klBokehRise 14s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.kl-hero-beam {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.kl-hero-beam::after {
+  content: "";
+  position: absolute;
+  top: -22%;
+  left: 0;
+  height: 145%;
+  width: 38%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--sb-glow-a) 46%,
+    rgba(255, 255, 255, 0.28) 56%,
+    transparent 100%
+  );
+  filter: blur(20px);
+  animation: klHeroLightSweep 7.2s ease-in-out infinite;
+}
+
+.kl-hero-rim {
+  background: linear-gradient(90deg, transparent, var(--accent-bright), var(--accent-warm), var(--accent-secondary), transparent);
+  animation: klBorderGlowBreathe 3.8s ease-in-out infinite;
+}
+
+.kl-light-ripple {
+  position: fixed;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle,
+    var(--accent-glow) 0%,
+    rgba(255, 255, 255, 0.14) 55%,
+    transparent 76%
+  );
+  animation: klLightRipple 620ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.kl-light-ripple::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 1.5px solid var(--accent-bright);
+  animation: klLightRippleRing 620ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.kl-light-ripple-on-dark {
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.48) 0%,
+    var(--sb-glow-a) 48%,
+    transparent 76%
+  );
+}
+
+.kl-orb-a {
+  animation: klAuroraDrift1 16s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.kl-orb-b {
+  animation: klAuroraDrift2 20s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.kl-orb-c {
+  animation: klAuroraDrift3 18s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.kl-kenburns {
+  animation: klKenBurnsSlow 20s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* =========================================================
+ * Unified Soft-Glass Surface & Dynamic Rim Light
+ * =======================================================*/
+.fnb-card,
+.kl-dash-card {
+  position: relative;
+  --mx: 50%;
+  --my: 50%;
+  background-color: var(--bg-surface);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-radius: 1.15rem;
+  box-shadow: 0 6px 20px -10px rgba(15, 30, 50, 0.1), 0 1px 2px rgba(15, 30, 50, 0.04);
+  transition: transform 300ms cubic-bezier(0.34, 1.46, 0.64, 1),
+              box-shadow 300ms cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 240ms ease,
+              background-color 240ms ease;
+}
+
+.fnb-card::after,
+.kl-dash-card::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0;
+  background: radial-gradient(
+    320px circle at var(--mx) var(--my),
+    var(--canvas-a),
+    var(--canvas-c) 46%,
+    transparent 70%
+  );
+  transition: opacity 280ms ease;
+}
+
+.fnb-card {
+  border: 1px solid var(--border-subtle);
+}
+
+.fnb-card:hover,
+.kl-dash-card:hover {
+  transform: translateY(-4px) scale(1.004);
+  border-color: var(--border-strong);
+  box-shadow:
+    0 22px 40px -22px rgba(15, 30, 50, 0.24),
+    0 0 0 1px var(--canvas-a),
+    0 0 28px -10px var(--accent-glow);
+}
+
+.fnb-card:hover::after,
+.kl-dash-card:hover::after {
+  opacity: 1;
+}
+
+section.kl-dash-satin::after {
+  background: radial-gradient(
+    460px circle at var(--sx) var(--sy),
+    var(--sb-glow-a),
+    var(--sb-glow-c) 42%,
+    transparent 70%
+  );
+}
+
+.fnb-glass {
+  background-color: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+}
+
+.fnb-press {
+  transition: transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1),
+              background-color 200ms ease,
+              border-color 200ms ease,
+              color 200ms ease,
+              box-shadow 240ms ease,
+              opacity 180ms ease;
+  cursor: pointer;
+}
+
+.fnb-press:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px -14px rgba(15, 30, 50, 0.28), 0 0 0 1px var(--canvas-a);
+}
+
+.fnb-press:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+/* =========================================================
+ * Refined Compositor-Only Motion Primitives
+ * =======================================================*/
+@keyframes klDashSmoothIn {
+  from { opacity: 0; transform: translate3d(0, 16px, 0) scale(0.988); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes klDashSwap {
+  from { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.988); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes klDashWaveGlide {
+  from { stroke-dashoffset: 220; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes klDashHairlineShimmer {
+  0% { transform: translateX(-120%); }
+  100% { transform: translateX(260%); }
+}
+
+@keyframes klModalBackdropIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes klModalPanelIn {
+  from { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.96); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes klNavActiveLine {
+  from { transform: scaleY(0.15); opacity: 0; }
+  to { transform: scaleY(1); opacity: 1; }
+}
+
+@keyframes klBarRise {
+  from { transform: scaleY(0.12); opacity: 0.45; }
+  to { transform: scaleY(1); opacity: 1; }
+}
+
+@keyframes klCartPop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.28); }
+  100% { transform: scale(1); }
+}
+
+.kl-dash-in {
+  animation: klDashSmoothIn 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.kl-dash-swap {
+  animation: klDashSwap 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.kl-stagger-1 { animation: klDashSmoothIn 460ms cubic-bezier(0.22, 1, 0.36, 1) 40ms both; }
+.kl-stagger-2 { animation: klDashSmoothIn 460ms cubic-bezier(0.22, 1, 0.36, 1) 95ms both; }
+.kl-stagger-3 { animation: klDashSmoothIn 460ms cubic-bezier(0.22, 1, 0.36, 1) 150ms both; }
+.kl-stagger-4 { animation: klDashSmoothIn 460ms cubic-bezier(0.22, 1, 0.36, 1) 205ms both; }
+.kl-stagger-5 { animation: klDashSmoothIn 460ms cubic-bezier(0.22, 1, 0.36, 1) 260ms both; }
+.kl-stagger-6 { animation: klDashSmoothIn 460ms cubic-bezier(0.22, 1, 0.36, 1) 315ms both; }
+
+.kl-dash-wave-glide {
+  stroke-dasharray: 28 192;
+  animation: klDashWaveGlide 4.2s linear infinite;
+}
+
+.kl-dash-bar-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 38%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.42), transparent);
+  animation: klDashHairlineShimmer 3.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.kl-modal-backdrop {
+  animation: klModalBackdropIn 220ms ease-out both;
+}
+
+.kl-modal-panel {
+  animation: klModalPanelIn 320ms cubic-bezier(0.34, 1.38, 0.64, 1) both;
+}
+
+.kl-nav-active-bar {
+  transform-origin: center;
+  animation: klNavActiveLine 280ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.kl-bar-rise {
+  transform-origin: bottom;
+  animation: klBarRise 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.kl-cart-pop {
+  animation: klCartPop 320ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.kl-dash-satin {
+  --sx: 50%;
+  --sy: 50%;
+}
+
+.kl-dash-satin::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0;
+  background: radial-gradient(
+    460px circle at var(--sx) var(--sy),
+    var(--sb-glow-a),
+    transparent 68%
+  );
+  transition: opacity 280ms ease;
+}
+
+.kl-dash-satin:hover::before {
+  opacity: 1;
+}
+
+.kl-row-hover {
+  transition: background-color 180ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.kl-row-hover:hover {
+  background-color: var(--accent-soft);
+}
+
+/* Smooth horizontal sheen & radiant glow on primary buttons */
+.kl-btn-shine {
+  position: relative;
+  overflow: hidden;
+}
+
+.kl-btn-shine:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px -12px var(--accent-glow), 0 0 0 1px rgba(255, 255, 255, 0.25) inset;
+}
+
+.kl-btn-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 48%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.42), transparent);
+  transform: translateX(-160%) skewX(-18deg);
+  transition: transform 580ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.kl-btn-shine:hover::after {
+  transform: translateX(300%) skewX(-18deg);
+}
+
+/* Minimalist dark-hero range slider */
+.kl-bep-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 5px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.24);
+  outline: none;
+}
+
+.kl-bep-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 2px solid var(--accent-bright);
+  box-shadow: 0 2px 12px var(--accent-glow);
+  cursor: grab;
+  transition: transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 180ms ease;
+}
+
+.kl-bep-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.24);
+  box-shadow: 0 0 0 6px var(--sb-glow-a), 0 2px 10px rgba(0, 0, 0, 0.32);
+}
+
+.kl-bep-slider::-webkit-slider-thumb:active {
+  cursor: grabbing;
+  transform: scale(1.06);
+}
+
+.kl-bep-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 2px solid var(--accent-bright);
+  box-shadow: 0 2px 12px var(--accent-glow);
+  cursor: grab;
+}
+
+.kl-bep-slider-amber::-webkit-slider-thumb {
+  border-color: #f59e0b;
+}
+
+.kl-bep-slider-amber::-webkit-slider-thumb:hover {
+  box-shadow: 0 0 0 6px rgba(245, 158, 11, 0.28), 0 2px 8px rgba(0, 0, 0, 0.32);
+}
+
+.kl-bep-slider-amber::-moz-range-thumb {
+  border-color: #f59e0b;
+}
+
+:is(button, a, input, select, textarea):focus-visible {
+  outline: 2px solid var(--accent-bright);
+  outline-offset: 2px;
 }
 
 @media print {
@@ -47,105 +829,51 @@
     background: #ffffff !important;
   }
 }
-@keyframes klSidebarAuraA {
-  0%, 100% { transform: translate3d(-10%, -8%, 0) scale(1); opacity: 0.55; }
-  50% { transform: translate3d(18%, 14%, 0) scale(1.18); opacity: 0.9; }
-}
 
-@keyframes klSidebarAuraB {
-  0%, 100% { transform: translate3d(12%, 10%, 0) scale(1.05); opacity: 0.45; }
-  50% { transform: translate3d(-16%, -12%, 0) scale(0.92); opacity: 0.8; }
-}
-
-@keyframes klSidebarSweep {
-  0% { transform: translateY(-120%); }
-  100% { transform: translateY(240%); }
-}
-
-@keyframes klNavPulseRing {
-  0% { transform: scale(0.92); opacity: 0.65; }
-  100% { transform: scale(1.06); opacity: 0; }
-}
-
-.kl-sb-aura-a {
-  animation: klSidebarAuraA 11s ease-in-out infinite;
-  will-change: transform, opacity;
-}
-
-.kl-sb-aura-b {
-  animation: klSidebarAuraB 14s ease-in-out infinite;
-  will-change: transform, opacity;
-}
-
-.kl-sb-sweep {
-  animation: klSidebarSweep 8.5s linear infinite;
-  will-change: transform;
-}
-
-.kl-nav-ring {
-  animation: klNavPulseRing 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-.kl-sidebar-reduced .kl-sb-aura-a,
-.kl-sidebar-reduced .kl-sb-aura-b,
-.kl-sidebar-reduced .kl-sb-sweep {
-  animation: none !important;
-}
-@keyframes klSidebarBeamSpin {
-  0% { transform: rotate(0deg) scale(1.15); }
-  100% { transform: rotate(360deg) scale(1.15); }
-}
-
-@keyframes klSidebarRayDrift {
-  0%, 100% { transform: translate3d(-18%, -12%, 0) rotate(-14deg); opacity: 0.25; }
-  50% { transform: translate3d(22%, 14%, 0) rotate(-14deg); opacity: 0.65; }
-}
-
-@keyframes klSidebarSparkFloat {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(0.8); opacity: 0.25; }
-  50% { transform: translate3d(6px, -18px, 0) scale(1.35); opacity: 0.95; }
-}
-
-@keyframes klNavLightSweep {
-  0%, 76% { transform: translateX(-160%) skewX(-18deg); opacity: 0; }
-  84% { opacity: 0.55; }
-  100% { transform: translateX(260%) skewX(-18deg); opacity: 0; }
-}
-
-@keyframes klNavEntrance {
-  from { opacity: 0; transform: translateX(-10px); }
-  to { opacity: 1; transform: translateX(0); }
-}
-
-@keyframes klBeaconPulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(125, 211, 252, 0.55); }
-  50% { box-shadow: 0 0 0 6px rgba(125, 211, 252, 0); }
-}
-
-.kl-sb-beam {
-  animation: klSidebarBeamSpin 22s linear infinite;
-  will-change: transform;
-}
-
-.kl-sb-ray {
-  animation: klSidebarRayDrift 9s ease-in-out infinite;
-  will-change: transform, opacity;
-}
-
-.kl-sb-spark {
-  animation: klSidebarSparkFloat 5.5s ease-in-out infinite;
-  will-change: transform, opacity;
-}
-
-.kl-nav-enter {
-  animation: klNavEntrance 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.kl-nav-sweep {
-  animation: klNavLightSweep 6.8s ease-in-out infinite;
-  will-change: transform, opacity;
-}
-
-.kl-beacon {
-  animation: klBeaconPulse 2.4s ease-in-out infinite;
+@media (prefers-reduced-motion: reduce) {
+  .kl-dash-in,
+  .kl-dash-swap,
+  .kl-dash-wave-glide,
+  .kl-dash-bar-sheen::after,
+  .kl-modal-backdrop,
+  .kl-modal-panel,
+  .kl-nav-active-bar,
+  .kl-bar-rise,
+  .kl-orb-a,
+  .kl-orb-b,
+  .kl-orb-c,
+  .kl-sb-aurora-1,
+  .kl-sb-aurora-2,
+  .kl-sb-aurora-3,
+  .kl-sb-shaft,
+  .kl-sb-edge-light,
+  .kl-brand-halo,
+  .kl-nav-active,
+  .kl-bep-progress-flow,
+  .kl-kenburns,
+  .kl-cart-pop,
+  .kl-light-ray-a,
+  .kl-light-ray-b,
+  .kl-bokeh,
+  .kl-hero-beam::after,
+  .kl-hero-rim,
+  .kl-light-ripple,
+  .kl-light-ripple::after,
+  .kl-stagger-1,
+  .kl-stagger-2,
+  .kl-stagger-3,
+  .kl-stagger-4,
+  .kl-stagger-5,
+  .kl-stagger-6 {
+    animation: none !important;
+  }
+  .kl-dash-card,
+  .fnb-card,
+  .fnb-press,
+  button,
+  a,
+  .kl-btn-shine::after {
+    transform: none !important;
+    transition: none !important;
+  }
 }

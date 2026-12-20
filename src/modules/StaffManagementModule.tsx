@@ -106,7 +106,7 @@ export function StaffManagementModule() {
   const linkedCount = ownerStaffList.filter((s) => s.active && s.linkedUid).length;
 
   return (
-    <div className="space-y-6">
+    <div className="kl-dash-in space-y-6">
       {/* Header + 1-Click Staff UI Preview */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
@@ -120,12 +120,12 @@ export function StaffManagementModule() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-2.5">
+        <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-teal-200/80 bg-teal-50/70/70 p-2.5">
           <select
             value={previewRole}
             onChange={(e) => setPreviewRole(e.target.value as StaffRole)}
             aria-label="Pilih peran preview karyawan"
-            className="rounded-xl border border-emerald-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 focus:border-emerald-600 focus:outline-none"
+            className="rounded-xl border border-teal-200/80 bg-white px-3 py-2 text-xs font-semibold text-slate-800 focus:border-emerald-600 focus:outline-none"
           >
             <option value="kasir">Peran: Kasir</option>
             <option value="dapur">Peran: Dapur</option>
@@ -143,29 +143,29 @@ export function StaffManagementModule() {
       </div>
 
       {toast && (
-        <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-800">
-          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+        <div className="flex items-center gap-2 rounded-xl border border-teal-200/80 bg-teal-50/70 px-4 py-3 text-xs font-medium text-teal-900">
+          <CheckCircle2 className="h-4 w-4 shrink-0 text-[#0F766E]" />
           <span>{toast}</span>
         </div>
       )}
 
       {/* KPI Row */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5">
+        <div className="kl-dash-card rounded-2xl border border-slate-200/80 bg-white/90 p-5">
           <p className="text-xs font-medium text-slate-500">Total Akun Karyawan</p>
           <p className="mt-1.5 font-mono text-2xl font-bold text-slate-900 tabular-nums">
             {ownerStaffList.length}
           </p>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-5">
+        <div className="kl-dash-card rounded-2xl border border-slate-200/80 bg-white/90 p-5">
           <p className="text-xs font-medium text-slate-500">Status Aktif</p>
-          <p className="mt-1.5 font-mono text-2xl font-bold text-emerald-600 tabular-nums">
+          <p className="mt-1.5 font-mono text-2xl font-bold text-[#0F766E] tabular-nums">
             {activeCount}
           </p>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-5">
+        <div className="kl-dash-card rounded-2xl border border-slate-200/80 bg-white/90 p-5">
           <p className="text-xs font-medium text-slate-500">Sudah Login Google</p>
-          <p className="mt-1.5 font-mono text-2xl font-bold text-blue-600 tabular-nums">
+          <p className="mt-1.5 font-mono text-2xl font-bold text-[#0F1E32] tabular-nums">
             {linkedCount}
           </p>
         </div>
@@ -175,10 +175,10 @@ export function StaffManagementModule() {
         {/* Invite Form */}
         <form
           onSubmit={handleInvite}
-          className="lg:col-span-5 rounded-2xl border border-slate-200 bg-white p-6 space-y-4"
+          className="lg:col-span-5 kl-dash-card rounded-2xl border border-slate-200/80 bg-white/90 p-6 space-y-4"
         >
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-[#0F1E32]">
               <UserPlus className="h-4 w-4" />
             </div>
             <div>
@@ -207,7 +207,7 @@ export function StaffManagementModule() {
                 value={staffName}
                 onChange={(e) => setStaffName(e.target.value)}
                 placeholder="cth: Devi, Raka, Sinta"
-                className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 focus:border-blue-500 focus:outline-none"
+                className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#0F1E32] focus:outline-none"
               />
             </div>
 
@@ -223,7 +223,7 @@ export function StaffManagementModule() {
                   value={staffEmail}
                   onChange={(e) => setStaffEmail(e.target.value)}
                   placeholder="cth: devi.outlet@gmail.com"
-                  className="w-full rounded-xl border border-slate-200 py-2.5 pl-10 pr-3.5 text-sm text-slate-900 focus:border-blue-500 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-200 py-2.5 pl-10 pr-3.5 text-sm text-slate-900 focus:border-[#0F1E32] focus:outline-none"
                 />
               </div>
             </div>
@@ -236,7 +236,7 @@ export function StaffManagementModule() {
                     key={opt.value}
                     className={`flex cursor-pointer items-start gap-2.5 rounded-xl border p-3 transition-colors ${
                       role === opt.value
-                        ? 'border-blue-600 bg-blue-50/50'
+                        ? 'border-blue-600 bg-slate-100/50'
                         : 'border-slate-200 hover:bg-slate-50'
                     }`}
                   >
@@ -274,10 +274,10 @@ export function StaffManagementModule() {
 
         {/* Staff List + Security Isolation Explanation */}
         <div className="lg:col-span-7 space-y-5">
-          <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden">
+          <div className="kl-dash-card rounded-2xl border border-slate-200/80 bg-white/90 overflow-hidden">
             <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
               <div className="flex items-center gap-2">
-                <Users className="h-4 w-4 text-blue-600" />
+                <Users className="h-4 w-4 text-[#0F1E32]" />
                 <h2 className="font-display text-base font-bold text-slate-900">
                   Daftar Karyawan Terdaftar
                 </h2>
@@ -313,7 +313,7 @@ export function StaffManagementModule() {
                             !member.active
                               ? 'text-rose-600'
                               : member.linkedUid
-                              ? 'text-emerald-600'
+                              ? 'text-[#0F766E]'
                               : 'text-amber-600'
                           }`}
                         >
@@ -337,7 +337,7 @@ export function StaffManagementModule() {
                           void handleChangeRole(member, e.target.value as StaffRole)
                         }
                         aria-label={`Ubah peran ${member.staffName}`}
-                        className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-700 focus:border-blue-500 focus:outline-none"
+                        className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-700 focus:border-[#0F1E32] focus:outline-none"
                       >
                         <option value="kasir">Kasir</option>
                         <option value="dapur">Dapur</option>
@@ -350,7 +350,7 @@ export function StaffManagementModule() {
                         className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors ${
                           member.active
                             ? 'border-slate-200 text-slate-700 hover:bg-amber-50 hover:border-amber-200 hover:text-amber-700'
-                            : 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+                            : 'border-teal-200/80 bg-teal-50/70 text-[#0F766E] hover:bg-emerald-100'
                         }`}
                       >
                         {member.active ? (
@@ -402,8 +402,8 @@ export function StaffManagementModule() {
 
           {/* Permissions Matrix Card */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-            <div className="rounded-2xl border border-emerald-200 bg-emerald-50/40 p-5 space-y-2.5">
-              <div className="flex items-center gap-2 font-bold text-emerald-800">
+            <div className="rounded-2xl border border-teal-200/80 bg-teal-50/70/40 p-5 space-y-2.5">
+              <div className="flex items-center gap-2 font-bold text-teal-900">
                 <ShieldCheck className="h-4 w-4" />
                 <span>Yang Dapat Diakses Karyawan</span>
               </div>
@@ -414,7 +414,7 @@ export function StaffManagementModule() {
                 <li>• Buka/tutup shift & hitung uang laci kasir</li>
               </ul>
             </div>
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-2.5">
+            <div className="kl-dash-card rounded-2xl border border-slate-200/80 bg-white/90 p-5 space-y-2.5">
               <div className="flex items-center gap-2 font-bold text-slate-900">
                 <Lock className="h-4 w-4 text-rose-600" />
                 <span>Terkunci Khusus Pemilik (Owner)</span>

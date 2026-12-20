@@ -21,6 +21,7 @@ import {
 } from 'recharts';
 import { useBusiness } from '../store/BusinessContext';
 import { formatDateTime, formatIDR, formatShortDate } from '../utils/format';
+import { FNB_HERO_BACKDROP } from '../utils/menuMedia';
 
 type DataSourceMode = 'combined' | 'cashflow' | 'recap';
 type ReportTab = 'summary' | 'pnl' | 'balance' | 'cashflow' | 'ledger' | 'receivables' | 'tax';
@@ -161,25 +162,47 @@ export function FinancialReportModule() {
   ];
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Laporan Keuangan</h1>
-          <p className="mt-0.5 text-sm text-slate-500">{periodObj.range}</p>
+    <div className="kl-dash-in space-y-6">
+      {/* Volumetric Editorial Header */}
+      <section className="relative overflow-hidden rounded-3xl border border-[#1E344F] bg-[#0F1E32] p-6 sm:p-7 text-white shadow-[0_20px_44px_-26px_rgba(15,30,50,0.55)]">
+        <img
+          src={FNB_HERO_BACKDROP}
+          alt=""
+          aria-hidden="true"
+          referrerPolicy="no-referrer"
+          className="kl-kenburns pointer-events-none absolute inset-0 h-full w-full object-cover opacity-26"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0B1626]/95 via-[#0F1E32]/86 to-[#0E2433]/68"
+        />
+        <div aria-hidden="true" className="kl-hero-rim pointer-events-none absolute inset-x-0 top-0 h-[1.5px]" />
+        <div aria-hidden="true" className="kl-hero-beam" />
+        <div className="relative z-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div className="space-y-1.5">
+            <p className="text-[11px] font-semibold tracking-wide text-teal-300">
+              Laporan &amp; Analisis · {periodObj.label}
+            </p>
+            <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-white">
+              Laporan Keuangan
+            </h1>
+            <p className="text-xs text-slate-300 tabular-nums">
+              {periodObj.range} · Laba bersih {formatIDR(metrics.netProfit)} ({metrics.netMargin.toFixed(1)}%)
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="no-print kl-btn-shine fnb-press inline-flex items-center gap-1.5 rounded-xl bg-[#0F766E] px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[#0D5E58] whitespace-nowrap shrink-0"
+          >
+            <FileDown className="h-4 w-4" />
+            Export PDF / Cetak
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={() => window.print()}
-          className="no-print inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-emerald-700 whitespace-nowrap"
-        >
-          <FileDown className="h-4 w-4" />
-          Export PDF / Cetak
-        </button>
-      </div>
+      </section>
 
       {/* Period Quick Selector Bar */}
-      <div className="no-print flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-3.5">
+      <div className="no-print flex flex-wrap items-center justify-between gap-3 kl-dash-card rounded-2xl border border-slate-200/80 bg-white/90 px-5 py-3.5">
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <span className="font-semibold text-slate-500 mr-1">Periode:</span>
           {PERIODS.map((p) => (
@@ -189,7 +212,7 @@ export function FinancialReportModule() {
               onClick={() => setSelectedPeriodId(p.id)}
               className={`rounded-lg px-3 py-1.5 font-medium transition-colors whitespace-nowrap ${
                 selectedPeriodId === p.id
-                  ? 'bg-emerald-600 text-white'
+                  ? 'bg-[#0F766E] text-white'
                   : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
               }`}
             >
@@ -201,7 +224,7 @@ export function FinancialReportModule() {
       </div>
 
       {/* Sumber Data 3-Card Radio Selector matching reference */}
-      <div className="no-print rounded-2xl border border-slate-200 bg-white p-5 space-y-3">
+      <div className="no-print kl-dash-card rounded-2xl border border-slate-200/80 bg-white/90 p-5 space-y-3">
         <p className="text-xs font-semibold text-slate-500">Sumber Data Laporan</p>
         <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
           {(
@@ -231,13 +254,13 @@ export function FinancialReportModule() {
                 onClick={() => setSourceMode(item.id)}
                 className={`rounded-xl border p-4 text-left transition-all ${
                   active
-                    ? 'border-emerald-500 bg-emerald-50/40 ring-1 ring-emerald-500/20'
+                    ? 'border-[#0F766E] bg-teal-50/70/40 ring-1 ring-emerald-500/20'
                     : 'border-slate-200 bg-white hover:border-slate-300'
                 }`}
               >
                 <p
                   className={`text-xs font-semibold ${
-                    active ? 'text-emerald-800' : 'text-slate-900'
+                    active ? 'text-teal-900' : 'text-slate-900'
                   }`}
                 >
                   {item.title}
@@ -250,7 +273,7 @@ export function FinancialReportModule() {
       </div>
 
       {/* Sub-tabs Navigation Bar matching reference */}
-      <div className="no-print flex flex-wrap items-center gap-1.5 rounded-2xl border border-slate-200 bg-white p-2">
+      <div className="no-print flex flex-wrap items-center gap-1.5 kl-dash-card rounded-2xl border border-slate-200/80 bg-white/90 p-2">
         {reportTabs.map((tab) => (
           <button
             key={tab.id}
@@ -258,7 +281,7 @@ export function FinancialReportModule() {
             onClick={() => setActiveTab(tab.id)}
             className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap ${
               activeTab === tab.id
-                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                ? 'bg-teal-50/70 text-[#0F766E] border border-teal-200/80'
                 : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-transparent'
             }`}
           >
@@ -270,9 +293,9 @@ export function FinancialReportModule() {
 
       {/* TAB 1: RINGKASAN */}
       {activeTab === 'summary' && (
-        <div className="space-y-6">
+        <div key="rep-summary" className="kl-dash-swap space-y-6">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-2xl border border-slate-200 bg-white p-5">
+            <div className="kl-dash-card rounded-2xl border border-slate-200/80 bg-white/90 p-5">
               <p className="text-xs font-medium text-slate-500">Total Pendapatan</p>
               <p className="mt-2 text-2xl font-bold text-slate-900 font-mono tabular-nums">
                 {formatIDR(metrics.revenue)}
@@ -281,16 +304,16 @@ export function FinancialReportModule() {
                 {metrics.orderCount} pesanan tercatat
               </p>
             </div>
-            <div className="rounded-2xl border border-slate-200 bg-white p-5">
+            <div className="kl-dash-card rounded-2xl border border-slate-200/80 bg-white/90 p-5">
               <p className="text-xs font-medium text-slate-500">Laba Kotor</p>
-              <p className="mt-2 text-2xl font-bold text-emerald-700 font-mono tabular-nums">
+              <p className="mt-2 text-2xl font-bold text-[#0F766E] font-mono tabular-nums">
                 {formatIDR(metrics.grossProfit)}
               </p>
-              <p className="mt-1 text-xs text-emerald-700 tabular-nums">
+              <p className="mt-1 text-xs text-[#0F766E] tabular-nums">
                 Margin {metrics.grossMargin.toFixed(1)}%
               </p>
             </div>
-            <div className="rounded-2xl border border-slate-200 bg-white p-5">
+            <div className="kl-dash-card rounded-2xl border border-slate-200/80 bg-white/90 p-5">
               <p className="text-xs font-medium text-slate-500">Laba Bersih</p>
               <p
                 className={`mt-2 text-2xl font-bold font-mono tabular-nums ${
@@ -303,7 +326,7 @@ export function FinancialReportModule() {
                 Net Margin {metrics.netMargin.toFixed(1)}%
               </p>
             </div>
-            <div className="rounded-2xl border border-slate-200 bg-white p-5">
+            <div className="kl-dash-card rounded-2xl border border-slate-200/80 bg-white/90 p-5">
               <p className="text-xs font-medium text-slate-500">Piutang Usaha</p>
               <p className="mt-2 text-2xl font-bold text-amber-600 font-mono tabular-nums">
                 {formatIDR(metrics.totalReceivables)}
@@ -315,15 +338,15 @@ export function FinancialReportModule() {
           </div>
 
           {/* 6-Month Revenue & Net Profit Trend Chart */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-5">
+          <div className="kl-dash-card rounded-2xl border border-slate-200/80 bg-white/90 p-5">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 className="text-sm font-semibold text-slate-900">Tren 6 Bulan Terakhir</h2>
                 <p className="text-xs text-slate-500">Perbandingan Pendapatan Kotor dan Laba Bersih</p>
               </div>
               <div className="flex items-center gap-4 text-xs">
-                <span className="font-medium text-blue-600">■ Pendapatan</span>
-                <span className="font-medium text-emerald-600">■ Laba Bersih</span>
+                <span className="font-medium text-[#0F1E32]">■ Pendapatan</span>
+                <span className="font-medium text-[#0F766E]">■ Laba Bersih</span>
               </div>
             </div>
             <div className="h-72 w-full">
@@ -355,7 +378,7 @@ export function FinancialReportModule() {
                     type="monotone"
                     dataKey="pendapatan"
                     name="Pendapatan"
-                    stroke="#2563eb"
+                    stroke="#0f1e32"
                     strokeWidth={2.5}
                     fill="url(#revGrad)"
                   />
@@ -363,7 +386,7 @@ export function FinancialReportModule() {
                     type="monotone"
                     dataKey="labaBersih"
                     name="Laba Bersih"
-                    stroke="#059669"
+                    stroke="#0f766e"
                     strokeWidth={2.5}
                     fill="url(#netGrad)"
                   />
@@ -376,7 +399,7 @@ export function FinancialReportModule() {
 
       {/* TAB 2: LABA RUGI */}
       {activeTab === 'pnl' && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 space-y-5">
+        <div className="kl-dash-card rounded-2xl border border-slate-200/80 bg-white/90 p-6 space-y-5">
           <div className="border-b border-slate-200 pb-4">
             <h2 className="text-base font-bold text-slate-900">Laporan Laba Rugi (Profit & Loss)</h2>
             <p className="text-xs text-slate-500">{periodObj.range}</p>
@@ -394,7 +417,7 @@ export function FinancialReportModule() {
             </div>
             <div className="flex justify-between border-y border-slate-200 bg-slate-50/70 px-3 py-2.5 font-bold text-slate-900">
               <span>Laba Kotor (Gross Profit · {metrics.grossMargin.toFixed(1)}%)</span>
-              <span className="font-mono text-emerald-700 tabular-nums">
+              <span className="font-mono text-[#0F766E] tabular-nums">
                 {formatIDR(metrics.grossProfit)}
               </span>
             </div>
@@ -413,7 +436,7 @@ export function FinancialReportModule() {
               </div>
             </div>
 
-            <div className="flex justify-between rounded-xl bg-emerald-50 px-4 py-3.5 text-sm font-bold text-emerald-950">
+            <div className="flex justify-between rounded-xl bg-teal-50/70 px-4 py-3.5 text-sm font-bold text-emerald-950">
               <span>Laba Bersih (Net Profit · {metrics.netMargin.toFixed(1)}%)</span>
               <span className="font-mono tabular-nums">{formatIDR(metrics.netProfit)}</span>
             </div>
@@ -424,7 +447,7 @@ export function FinancialReportModule() {
       {/* TAB 3: NERACA */}
       {activeTab === 'balance' && (
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 space-y-4">
+          <div className="kl-dash-card rounded-2xl border border-slate-200/80 bg-white/90 p-6 space-y-4">
             <h2 className="text-base font-bold text-slate-900 border-b border-slate-200 pb-3">
               Aktiva (Aset)
             </h2>
@@ -467,7 +490,7 @@ export function FinancialReportModule() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 space-y-4">
+          <div className="kl-dash-card rounded-2xl border border-slate-200/80 bg-white/90 p-6 space-y-4">
             <h2 className="text-base font-bold text-slate-900 border-b border-slate-200 pb-3">
               Kewajiban & Ekuitas
             </h2>
@@ -488,7 +511,7 @@ export function FinancialReportModule() {
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-600">Laba Periode Berjalan</span>
-                <span className="font-mono font-semibold text-emerald-700 tabular-nums">
+                <span className="font-mono font-semibold text-[#0F766E] tabular-nums">
                   {formatIDR(metrics.netProfit)}
                 </span>
               </div>
@@ -511,14 +534,14 @@ export function FinancialReportModule() {
 
       {/* TAB 4: ARUS KAS */}
       {activeTab === 'cashflow' && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 space-y-4 text-xs">
+        <div className="kl-dash-card rounded-2xl border border-slate-200/80 bg-white/90 p-6 space-y-4 text-xs">
           <h2 className="text-base font-bold text-slate-900 border-b border-slate-200 pb-3">
             Laporan Arus Kas (Statement of Cash Flows)
           </h2>
           <div className="space-y-2.5">
             <div className="flex justify-between">
               <span className="text-slate-600">Arus Kas Masuk Operasional (Penjualan & Piutang)</span>
-              <span className="font-mono font-semibold text-emerald-700 tabular-nums">
+              <span className="font-mono font-semibold text-[#0F766E] tabular-nums">
                 +{formatIDR(
                   state.cashflow
                     .filter((c) => c.type === 'income')
@@ -546,7 +569,7 @@ export function FinancialReportModule() {
 
       {/* TAB 5: BUKU BESAR */}
       {activeTab === 'ledger' && (
-        <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden">
+        <div className="kl-dash-card rounded-2xl border border-slate-200/80 bg-white/90 overflow-hidden">
           <div className="border-b border-slate-200 px-5 py-4">
             <h2 className="text-sm font-semibold text-slate-900">
               Buku Besar Transaksi ({state.cashflow.length} entri)
@@ -565,7 +588,7 @@ export function FinancialReportModule() {
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {state.cashflow.map((c) => (
-                  <tr key={c.id} className="hover:bg-slate-50/70">
+                  <tr key={c.id} className="kl-row-hover">
                     <td className="px-5 py-3 text-slate-600 whitespace-nowrap">
                       {formatShortDate(c.date)}
                     </td>
@@ -573,7 +596,7 @@ export function FinancialReportModule() {
                       {c.account}
                     </td>
                     <td className="px-4 py-3 text-slate-700">{c.description}</td>
-                    <td className="px-4 py-3 text-right font-mono text-emerald-700 tabular-nums whitespace-nowrap">
+                    <td className="px-4 py-3 text-right font-mono text-[#0F766E] tabular-nums whitespace-nowrap">
                       {c.type === 'income' ? formatIDR(c.amount) : '-'}
                     </td>
                     <td className="px-5 py-3 text-right font-mono text-rose-600 tabular-nums whitespace-nowrap">
@@ -589,7 +612,7 @@ export function FinancialReportModule() {
 
       {/* TAB 6: PIUTANG */}
       {activeTab === 'receivables' && (
-        <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden">
+        <div className="kl-dash-card rounded-2xl border border-slate-200/80 bg-white/90 overflow-hidden">
           <div className="border-b border-slate-200 px-5 py-4 flex items-center justify-between">
             <div>
               <h2 className="text-sm font-semibold text-slate-900">Daftar Piutang Belum Lunas</h2>
@@ -625,7 +648,7 @@ export function FinancialReportModule() {
                     <button
                       type="button"
                       onClick={() => markSalePaid(tx.id, 'Bank')}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 font-semibold text-white hover:bg-emerald-700 whitespace-nowrap"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F766E] px-3.5 py-2 font-semibold text-white hover:bg-[#0D5E58] whitespace-nowrap"
                     >
                       <CheckCircle2 className="h-3.5 w-3.5" />
                       Tandai Lunas
@@ -640,7 +663,7 @@ export function FinancialReportModule() {
 
       {/* TAB 7: PELAPORAN PAJAK UMKM */}
       {activeTab === 'tax' && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 space-y-4">
+        <div className="kl-dash-card rounded-2xl border border-slate-200/80 bg-white/90 p-6 space-y-4">
           <div>
             <h2 className="text-base font-bold text-slate-900">
               Estimasi Pajak PPh Final UMKM (0,5% · PP 55/2022)
@@ -661,9 +684,9 @@ export function FinancialReportModule() {
               <p className="text-xs text-slate-500">Tarif PPh Final UMKM</p>
               <p className="mt-1.5 text-xl font-bold font-mono text-slate-900 tabular-nums">0,5%</p>
             </div>
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-4">
-              <p className="text-xs text-emerald-800">Estimasi Pajak Terutang</p>
-              <p className="mt-1.5 text-xl font-bold font-mono text-emerald-700 tabular-nums">
+            <div className="rounded-xl border border-teal-200/80 bg-teal-50/70/50 p-4">
+              <p className="text-xs text-teal-900">Estimasi Pajak Terutang</p>
+              <p className="mt-1.5 text-xl font-bold font-mono text-[#0F766E] tabular-nums">
                 {formatIDR(metrics.pphFinal)}
               </p>
             </div>

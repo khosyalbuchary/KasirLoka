@@ -31,22 +31,27 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-[2px]"
+      className="kl-modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-[#0F1E32]/45 p-4 backdrop-blur-[3px]"
       onClick={onClose}
     >
       <div
-        className={`w-full ${maxWidthClass} max-h-[90vh] flex flex-col rounded-2xl border border-slate-200 bg-white shadow-xl`}
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        className={`kl-modal-panel w-full ${maxWidthClass} max-h-[90vh] flex flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-[0_24px_60px_-20px_rgba(15,30,50,0.32)]`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-slate-200 px-6 py-4">
+        <div className="flex items-start justify-between gap-4 border-b border-slate-200/80 bg-slate-50/60 px-6 py-4">
           <div className="min-w-0">
-            <h3 className="text-base font-semibold text-slate-900">{title}</h3>
+            <h3 className="font-display text-base font-bold tracking-tight text-[#0F1E32]">
+              {title}
+            </h3>
             {subtitle && <p className="mt-0.5 text-xs text-slate-500">{subtitle}</p>}
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
+            className="fnb-press flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-transparent text-slate-400 hover:border-slate-200 hover:bg-white hover:text-slate-700"
             aria-label="Tutup dialog"
           >
             <X className="h-4 w-4" />

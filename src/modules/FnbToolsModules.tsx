@@ -50,7 +50,7 @@ export function InvoiceGeneratorModule() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="kl-dash-in space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between no-print">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">Invoice Generator</h1>
@@ -61,7 +61,7 @@ export function InvoiceGeneratorModule() {
         <button
           type="button"
           onClick={() => window.print()}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-emerald-700 whitespace-nowrap"
+          className="inline-flex items-center gap-1.5 rounded-xl kl-btn-shine fnb-press bg-[#0F766E] px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[#0D5E58] whitespace-nowrap"
         >
           <Printer className="h-4 w-4" />
           Cetak / Simpan PDF
@@ -70,7 +70,7 @@ export function InvoiceGeneratorModule() {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Form Builder */}
-        <div className="lg:col-span-5 space-y-4 rounded-2xl border border-slate-200 bg-white p-5 text-xs no-print">
+        <div className="lg:col-span-5 space-y-4 kl-dash-card rounded-2xl border border-slate-200/80 bg-white/90 p-5 text-xs no-print">
           <h2 className="text-sm font-semibold text-slate-900">Detail Invoice</h2>
           <div className="grid grid-cols-2 gap-3">
             <div>
@@ -118,7 +118,7 @@ export function InvoiceGeneratorModule() {
               <button
                 type="button"
                 onClick={addItem}
-                className="inline-flex items-center gap-1 font-semibold text-emerald-700 hover:text-emerald-800"
+                className="inline-flex items-center gap-1 font-semibold text-[#0F766E] hover:text-teal-900"
               >
                 <Plus className="h-3.5 w-3.5" />
                 Tambah Item
@@ -205,10 +205,10 @@ export function InvoiceGeneratorModule() {
         </div>
 
         {/* Live A4 Preview */}
-        <div className="lg:col-span-7 rounded-2xl border border-slate-200 bg-white p-8 space-y-6">
+        <div className="lg:col-span-7 kl-dash-card rounded-2xl border border-slate-200/80 bg-white/90 p-8 space-y-6">
           <div className="flex items-start justify-between border-b border-slate-200 pb-6">
             <div>
-              <div className="inline-flex items-center gap-2 text-emerald-700">
+              <div className="inline-flex items-center gap-2 text-[#0F766E]">
                 <FileText className="h-5 w-5" />
                 <span className="text-lg font-bold text-slate-900">{activeBranch.name}</span>
               </div>
@@ -259,7 +259,7 @@ export function InvoiceGeneratorModule() {
                 <span>{formatIDR(subtotal)}</span>
               </div>
               {discount > 0 && (
-                <div className="flex justify-between text-emerald-700">
+                <div className="flex justify-between text-[#0F766E]">
                   <span>Diskon</span>
                   <span>-{formatIDR(discount)}</span>
                 </div>
@@ -358,7 +358,7 @@ export function HppCalculatorModule() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="kl-dash-in space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">
@@ -371,7 +371,7 @@ export function HppCalculatorModule() {
         <button
           type="button"
           onClick={handleSaveToCatalog}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-emerald-700 whitespace-nowrap"
+          className="inline-flex items-center gap-1.5 rounded-xl kl-btn-shine fnb-press bg-[#0F766E] px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[#0D5E58] whitespace-nowrap"
         >
           <Save className="h-4 w-4" />
           Simpan ke Katalog POS & Stok
@@ -379,14 +379,14 @@ export function HppCalculatorModule() {
       </div>
 
       {savedNotice && (
-        <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-800">
-          <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+        <div className="flex items-center gap-2 rounded-xl border border-teal-200/80 bg-teal-50/70 px-4 py-3 text-xs font-medium text-teal-900">
+          <CheckCircle2 className="h-4 w-4 text-[#0F766E]" />
           Menu "{menuName}" berhasil ditambahkan ke Produk Jadi (Stok & Aplikasi Kasir POS)!
         </div>
       )}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div className="lg:col-span-7 space-y-5 rounded-2xl border border-slate-200 bg-white p-5 text-xs">
+        <div className="lg:col-span-7 space-y-5 kl-dash-card rounded-2xl border border-slate-200/80 bg-white/90 p-5 text-xs">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="sm:col-span-2">
               <label className="block font-medium text-slate-600 mb-1">Nama Menu / Resep</label>
@@ -426,7 +426,7 @@ export function HppCalculatorModule() {
                     },
                   ])
                 }
-                className="inline-flex items-center gap-1 font-semibold text-emerald-700"
+                className="inline-flex items-center gap-1 font-semibold text-[#0F766E]"
               >
                 <Plus className="h-3.5 w-3.5" />
                 Tambah Bahan
@@ -567,8 +567,8 @@ export function HppCalculatorModule() {
 
         {/* Summary Output Panel */}
         <div className="lg:col-span-5 space-y-4">
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4">
-            <div className="flex items-center gap-2 text-emerald-700">
+          <div className="kl-dash-card rounded-2xl border border-slate-200/80 bg-white/90 p-5 space-y-4">
+            <div className="flex items-center gap-2 text-[#0F766E]">
               <Calculator className="h-4 w-4" />
               <h2 className="text-sm font-semibold text-slate-900">Hasil Perhitungan HPP</h2>
             </div>
@@ -593,14 +593,14 @@ export function HppCalculatorModule() {
             </div>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-4">
-                <p className="text-[11px] font-medium text-emerald-800">
+              <div className="rounded-xl border border-teal-200/80 bg-teal-50/70/50 p-4">
+                <p className="text-[11px] font-medium text-teal-900">
                   Rekomendasi Harga Dine-in
                 </p>
-                <p className="mt-1 text-xl font-bold font-mono text-emerald-700 tabular-nums">
+                <p className="mt-1 text-xl font-bold font-mono text-[#0F766E] tabular-nums">
                   {formatIDR(recipeCalc.recommendedDineIn)}
                 </p>
-                <p className="mt-1 text-[11px] text-emerald-800 tabular-nums">
+                <p className="mt-1 text-[11px] text-teal-900 tabular-nums">
                   Profit {formatIDR(recipeCalc.grossProfitDineIn)}/porsi
                 </p>
               </div>
@@ -685,7 +685,7 @@ export function PromoCalculatorModule() {
   if (!product || !sim) return null;
 
   return (
-    <div className="space-y-6">
+    <div className="kl-dash-in space-y-6">
       <div>
         <h1 className="text-2xl font-bold tracking-tight text-slate-900">Kalkulator Promo</h1>
         <p className="mt-0.5 text-sm text-slate-500">
@@ -694,7 +694,7 @@ export function PromoCalculatorModule() {
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div className="lg:col-span-5 rounded-2xl border border-slate-200 bg-white p-5 space-y-4 text-xs">
+        <div className="lg:col-span-5 kl-dash-card rounded-2xl border border-slate-200/80 bg-white/90 p-5 space-y-4 text-xs">
           <div>
             <label className="block font-medium text-slate-700 mb-1">Pilih Menu dari Katalog</label>
             <select
@@ -730,7 +730,7 @@ export function PromoCalculatorModule() {
                   }}
                   className={`rounded-lg py-2 font-semibold ${
                     promoType === s.id
-                      ? 'bg-emerald-600 text-white'
+                      ? 'bg-[#0F766E] text-white'
                       : 'border border-slate-200 text-slate-600 hover:bg-slate-50'
                   }`}
                 >
@@ -769,9 +769,9 @@ export function PromoCalculatorModule() {
           </div>
         </div>
 
-        <div className="lg:col-span-7 rounded-2xl border border-slate-200 bg-white p-6 space-y-5">
+        <div className="lg:col-span-7 kl-dash-card rounded-2xl border border-slate-200/80 bg-white/90 p-6 space-y-5">
           <div className="flex items-center gap-2">
-            <Percent className="h-4 w-4 text-emerald-600" />
+            <Percent className="h-4 w-4 text-[#0F766E]" />
             <h2 className="text-sm font-semibold text-slate-900">Analisis Dampak Promo</h2>
           </div>
 
@@ -789,7 +789,7 @@ export function PromoCalculatorModule() {
               <p className="text-xs text-slate-500">Profit per Transaksi</p>
               <p
                 className={`mt-1.5 text-xl font-bold font-mono tabular-nums ${
-                  sim.promoMargin > 0 ? 'text-emerald-700' : 'text-rose-600'
+                  sim.promoMargin > 0 ? 'text-[#0F766E]' : 'text-rose-600'
                 }`}
               >
                 {formatIDR(sim.promoMargin)}
@@ -817,7 +817,7 @@ export function PromoCalculatorModule() {
                 ? 'border-rose-200 bg-rose-50 text-rose-800'
                 : sim.promoMarginPct < 25
                 ? 'border-amber-200 bg-amber-50 text-amber-900'
-                : 'border-emerald-200 bg-emerald-50 text-emerald-900'
+                : 'border-teal-200/80 bg-teal-50/70 text-emerald-900'
             }`}
           >
             {sim.promoMargin <= 0 ? (
@@ -861,7 +861,7 @@ export function ShiftReportModule() {
   const activeShift = branchShifts.find((s) => s.status === 'Aktif');
 
   return (
-    <div className="space-y-6">
+    <div className="kl-dash-in space-y-6">
       <div>
         <h1 className="text-2xl font-bold tracking-tight text-slate-900">Laporan Shift (Detail)</h1>
         <p className="mt-0.5 text-sm text-slate-500">
@@ -871,12 +871,12 @@ export function ShiftReportModule() {
       </div>
 
       {/* Active Shift Control Card */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-6">
+      <div className="kl-dash-card rounded-2xl border border-slate-200/80 bg-white/90 p-6">
         {activeShift ? (
           <div className="space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
               <div>
-                <p className="text-xs font-semibold text-emerald-700">Shift Sedang Berjalan</p>
+                <p className="text-xs font-semibold text-[#0F766E]">Shift Sedang Berjalan</p>
                 <h2 className="mt-0.5 text-lg font-bold text-slate-900">
                   Shift {activeShift.shiftName} · Kasir {activeShift.cashier}
                 </h2>
@@ -901,7 +901,7 @@ export function ShiftReportModule() {
               </div>
               <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
                 <p className="text-slate-500">Penjualan Tunai</p>
-                <p className="mt-1 font-mono text-base font-bold text-emerald-700 tabular-nums">
+                <p className="mt-1 font-mono text-base font-bold text-[#0F766E] tabular-nums">
                   {formatIDR(activeShift.cashSales)}
                 </p>
               </div>
@@ -1004,7 +1004,7 @@ export function ShiftReportModule() {
             <div className="sm:col-span-2">
               <button
                 type="submit"
-                className="w-full rounded-lg bg-emerald-600 px-4 py-2 font-semibold text-white hover:bg-emerald-700"
+                className="w-full rounded-lg bg-[#0F766E] px-4 py-2 font-semibold text-white hover:bg-[#0D5E58]"
               >
                 Buka Shift
               </button>
@@ -1014,7 +1014,7 @@ export function ShiftReportModule() {
       </div>
 
       {/* Shift History Table */}
-      <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden">
+      <div className="kl-dash-card rounded-2xl border border-slate-200/80 bg-white/90 overflow-hidden">
         <div className="border-b border-slate-200 px-5 py-4 flex items-center gap-2">
           <Clock className="h-4 w-4 text-slate-400" />
           <h2 className="text-sm font-semibold text-slate-900">Riwayat Shift Kasir</h2>
@@ -1037,7 +1037,7 @@ export function ShiftReportModule() {
                 const diff =
                   sh.actualCash !== undefined ? sh.actualCash - sh.expectedCash : 0;
                 return (
-                  <tr key={sh.id} className="hover:bg-slate-50/70">
+                  <tr key={sh.id} className="kl-row-hover">
                     <td className="px-5 py-3.5">
                       <p className="font-semibold text-slate-900">
                         {sh.cashier} · Shift {sh.shiftName}
@@ -1050,7 +1050,7 @@ export function ShiftReportModule() {
                     <td className="px-4 py-3.5 text-right font-mono tabular-nums">
                       {formatIDR(sh.openingCash)}
                     </td>
-                    <td className="px-4 py-3.5 text-right font-mono text-emerald-700 tabular-nums">
+                    <td className="px-4 py-3.5 text-right font-mono text-[#0F766E] tabular-nums">
                       {formatIDR(sh.cashSales)}
                     </td>
                     <td className="px-4 py-3.5 text-right font-mono text-blue-700 tabular-nums">
@@ -1064,7 +1064,7 @@ export function ShiftReportModule() {
                         diff < 0
                           ? 'text-rose-600'
                           : diff > 0
-                          ? 'text-emerald-700'
+                          ? 'text-[#0F766E]'
                           : 'text-slate-600'
                       }`}
                     >
@@ -1073,7 +1073,7 @@ export function ShiftReportModule() {
                     <td className="px-5 py-3.5 whitespace-nowrap">
                       <span
                         className={`font-semibold ${
-                          sh.status === 'Aktif' ? 'text-emerald-700' : 'text-slate-500'
+                          sh.status === 'Aktif' ? 'text-[#0F766E]' : 'text-slate-500'
                         }`}
                       >
                         {sh.status}

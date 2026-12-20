@@ -27,7 +27,6 @@ import {
   Search,
   Share2,
   ShoppingCart,
-  Sparkles,
   Store,
   Users,
   Waves,
@@ -47,6 +46,7 @@ import { SalesRecapModule } from './modules/SalesRecapModule';
 import { CustomersModule } from './modules/CustomersModule';
 import { InventoryModule } from './modules/InventoryModule';
 import { CashflowModule } from './modules/CashflowModule';
+import { AmbientMotionLayer } from './components/AmbientMotionLayer';
 import { FinancialReportModule } from './modules/FinancialReportModule';
 import { StaffManagementModule } from './modules/StaffManagementModule';
 import {
@@ -447,6 +447,7 @@ function ProfileAvatar({
 function DashboardShell() {
   const {
     user,
+    localPreview,
     authReady,
     cloudLoading,
     cloudBusy,
@@ -492,6 +493,52 @@ function DashboardShell() {
   const [csvCashflowFile, setCsvCashflowFile] = useState<File | null>(null);
   const [csvStockFile, setCsvStockFile] = useState<File | null>(null);
   const [csvError, setCsvError] = useState<string | null>(null);
+  const [atmosphereTheme, setAtmosphereTheme] = useState<'teal' | 'espresso' | 'aurora'>(() => {
+    try {
+      const saved = window.localStorage.getItem('kl_theme');
+      if (saved === 'teal' || saved === 'espresso' || saved === 'aurora') return saved;
+    } catch {
+      // ignore storage errors
+    }
+    return 'teal';
+  });
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-kl-theme', atmosphereTheme);
+    try {
+      window.localStorage.setItem('kl_theme', atmosphereTheme);
+    } catch {
+      // ignore storage errors
+    }
+  }, [atmosphereTheme]);
+
+  const themeOptions: Array<{
+    id: 'teal' | 'espresso' | 'aurora';
+    label: string;
+    swatch: string;
+  }> = [
+    {
+      id: 'teal',
+      label: 'Teal',
+      swatch: 'linear-gradient(135deg, #2dd4bf 0%, #0f766e 55%, #0b192c 100%)',
+    },
+    {
+      id: 'espresso',
+      label: 'Espresso',
+      swatch: 'linear-gradient(135deg, #f5b971 0%, #9a5b28 55%, #1f1612 100%)',
+    },
+    {
+      id: 'aurora',
+      label: 'Aurora',
+      swatch: 'linear-gradient(135deg, #60a5fa 0%, #1d5ca8 52%, #a78bfa 100%)',
+    },
+  ];
+
+  const cycleAtmosphereTheme = () => {
+    setAtmosphereTheme((curr) =>
+      curr === 'teal' ? 'espresso' : curr === 'espresso' ? 'aurora' : 'teal'
+    );
+  };
 
   const activeBranchId = activeBranch?.id ?? '';
   const activeDailyFixedCost = activeBranch?.dailyFixedCost ?? 300000;
@@ -624,7 +671,7 @@ function DashboardShell() {
     [filteredSidebarItems]
   );
 
-  if (!authReady || !user || cloudLoading || !onboardingCompleted || state.branches.length === 0) {
+  if (!localPreview && (!authReady || !user || cloudLoading || !onboardingCompleted || state.branches.length === 0)) {
     return <AuthOnboardingGate />;
   }
 
@@ -793,8 +840,8 @@ function DashboardShell() {
         : 0;
 
     const badgeClass = active
-      ? 'bg-rose-600 text-white'
-      : 'kl-badge-sync bg-rose-500/30 text-rose-100';
+      ? 'bg-slate-900 text-white shadow-sm'
+      : 'bg-rose-500/20 text-rose-200 border border-rose-400/30';
 
     return (
       <div
@@ -805,45 +852,62 @@ function DashboardShell() {
       >
         <button
           type="button"
-          onPointerMove={(e) => updateCardCursorVars(e, 1.0)}
-          onPointerLeave={resetCardCursorVars}
-          onClick={(e) => {
-            triggerMacRipple(e);
-            navigateTo(item.id);
-          }}
-          style={{ animationDelay: `${idx * 25}ms` }}
-          className={`kl-nav-enter kl-macos-press kl-cursor-spot kl-spot-subtle relative flex w-full items-center justify-between gap-2 overflow-hidden rounded-xl px-3 py-2.5 text-xs font-semibold transition-all duration-200 whitespace-nowrap cursor-pointer ${
+          onClick={() => navigateTo(item.id)}
+          className={`kl-nav-row relative flex w-full items-center justify-between gap-2 overflow-hidden rounded-xl px-3 py-2 text-xs font-medium whitespace-nowrap cursor-pointer ${
             active
-              ? 'bg-white text-[#14263E] shadow-[0_8px_22px_rgba(0,0,0,0.28)]'
-              : 'text-slate-100/90 hover:bg-white/[0.12] hover:text-white hover:translate-x-1'
-          } ${collapsed ? 'justify-center px-2' : ''}`}
+              ? 'kl-nav-active bg-white text-[#0d1b2d] font-semibold'
+              : 'text-slate-200/85 hover:bg-white/[0.11] hover:text-white hover:translate-x-1.5'
+          } ${collapsed ? 'justify-center px-2 hover:translate-x-0' : ''} ${
+            isClicked ? 'scale-[0.96]' : ''
+          }`}
+          style={{
+            boxShadow: !active && isHovered ? 'inset 0 1px 0 rgba(255,255,255,0.22)' : undefined,
+          }}
         >
           {active && !collapsed && (
-            <span className="absolute left-1.5 top-2 bottom-2 w-1 rounded-full bg-[#14263E]" />
+            <span
+              className="kl-nav-active-bar absolute left-1 top-2 bottom-2 w-[3.5px] rounded-full"
+              style={{
+                backgroundColor: 'var(--accent)',
+                boxShadow: '0 0 10px var(--accent-glow)',
+              }}
+            />
           )}
 
-          {isClicked && (
-            <span className="kl-nav-ring pointer-events-none absolute inset-0 rounded-xl border border-white/55" />
+          {!active && !collapsed && isHovered && (
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute left-0 top-2 bottom-2 w-[2.5px] rounded-full opacity-90"
+              style={{
+                backgroundColor: 'var(--accent-bright)',
+                boxShadow: '0 0 12px var(--accent-bright)',
+              }}
+            />
           )}
 
           <span className="relative z-10 flex items-center gap-2.5 min-w-0">
             <span
-              style={{ animationDelay: `${idx * 0.28}s` }}
-              className={`kl-beacon flex h-6 w-6 shrink-0 items-center justify-center rounded-lg transition-all duration-200 ${
+              className={`kl-nav-icon flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${
                 active
-                  ? 'bg-[#14263E]/10 text-[#14263E]'
-                  : 'bg-white/[0.08] text-white group-hover/nav:scale-110 group-hover/nav:bg-white/20'
+                  ? 'shadow-sm'
+                  : 'bg-white/[0.08] text-slate-200/90 group-hover/nav:bg-white/[0.16] group-hover/nav:text-white'
               }`}
+              style={
+                active
+                  ? {
+                      backgroundColor: 'var(--accent-soft)',
+                      color: 'var(--accent)',
+                    }
+                  : undefined
+              }
             >
-              <Icon className={`h-3.5 w-3.5 ${item.iconAnimClass}`} />
+              <Icon className="h-3.5 w-3.5" />
             </span>
             {!collapsed && (
               <span className="flex flex-col items-start min-w-0">
-                <span className="truncate leading-tight transition-transform duration-200 group-hover/nav:translate-x-0.5">
-                  {item.label}
-                </span>
+                <span className="truncate leading-tight">{item.label}</span>
                 {!active && isHovered && (
-                  <span className="kl-nav-hint text-[9px] font-medium text-white/80 leading-tight">
+                  <span className="kl-nav-hint text-[9px] font-normal text-slate-300/80 leading-tight">
                     {item.hint}
                   </span>
                 )}
@@ -853,7 +917,7 @@ function DashboardShell() {
 
           {!collapsed && badge > 0 && (
             <span
-              className={`relative z-10 rounded-full px-1.5 py-0.5 font-mono text-[10px] font-bold tabular-nums shrink-0 ${badgeClass}`}
+              className={`relative z-10 rounded-full px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums shrink-0 ${badgeClass}`}
             >
               {badge}
             </span>
@@ -861,7 +925,7 @@ function DashboardShell() {
         </button>
 
         {collapsed && (
-          <div className="pointer-events-none absolute left-[calc(100%+10px)] top-1/2 z-50 -translate-y-1/2 translate-x-1 whitespace-nowrap rounded-xl border border-white/20 bg-[#0F1F35] px-3 py-1.5 text-[11px] font-bold text-white opacity-0 shadow-2xl transition-all duration-150 group-hover/nav:translate-x-0 group-hover/nav:opacity-100">
+          <div className="pointer-events-none absolute left-[calc(100%+12px)] top-1/2 z-50 -translate-y-1/2 translate-x-1 whitespace-nowrap rounded-xl border border-white/25 bg-[#0b192c]/95 px-3 py-1.5 text-[11px] font-bold text-white opacity-0 shadow-2xl backdrop-blur-md transition-all duration-150 group-hover/nav:translate-x-0 group-hover/nav:opacity-100">
             {item.label}
           </div>
         )}
@@ -876,81 +940,69 @@ function DashboardShell() {
           <>
             <button
               type="button"
-              onPointerMove={(e) => updateCardCursorVars(e, 2.2)}
-              onPointerLeave={resetCardCursorVars}
-              onClick={(e) => {
-                triggerMacRipple(e);
-                navigateTo('overview');
-              }}
-              className="kl-bep-card kl-macos-press kl-cursor-spot kl-spot-subtle kl-tilt-card group/bep relative w-full overflow-hidden rounded-2xl border border-emerald-300/30 bg-[#0F1F35]/90 p-3 text-left transition-all duration-300 hover:-translate-y-0.5 hover:border-emerald-300/60 cursor-pointer"
+              onClick={() => navigateTo('overview')}
+              className="kl-btn-shine relative w-full overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br from-white/[0.13] via-white/[0.06] to-white/[0.02] p-3 text-left shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_12px_28px_-14px_rgba(0,0,0,0.65)] backdrop-blur-md hover:border-white/30 hover:from-white/[0.17] cursor-pointer"
             >
-              <div className="relative z-10 flex items-center justify-between gap-2">
+              <div className="flex items-center justify-between gap-2">
                 <div className="min-w-0">
-                  <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-emerald-300">
-                    <span className="relative flex h-2 w-2 shrink-0">
-                      <span className="kl-badge-sync absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-80" />
-                      <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
-                    </span>
-                    <span>Live BEP</span>
+                  <div className="flex items-center gap-1.5 text-[10px] font-semibold tracking-wide text-white/90">
+                    <span
+                      className="h-1.5 w-1.5 rounded-full animate-pulse"
+                      style={{
+                        backgroundColor: 'var(--accent-bright)',
+                        boxShadow: '0 0 8px var(--accent-bright)',
+                      }}
+                    />
+                    <span>BEP Hari Ini</span>
                   </div>
-                  <div className="mt-1 flex items-center gap-1.5">
-                    <span className="rounded bg-white/10 px-1.5 py-0.5 text-[8px] font-extrabold tracking-wider text-sky-200">
-                      {bepStatusLabel}
-                    </span>
-                    <span className="font-mono text-[9px] text-white/65 tabular-nums">
-                      {todaySummary.txCount} tx
-                    </span>
+                  <div className="mt-0.5 flex items-center gap-1.5 text-[10px] text-slate-300/80">
+                    <span>{bepStatusLabel === 'TARGET TERCAPAI' ? 'Tercapai' : bepStatusLabel === 'HAMPIR BEP' ? 'Mendekati' : 'Berjalan'}</span>
+                    <span aria-hidden="true">·</span>
+                    <span className="font-mono tabular-nums">{todaySummary.txCount} struk</span>
                   </div>
                 </div>
 
-                <div className="relative flex h-8 w-8 shrink-0 items-center justify-center">
-                  <svg className="h-8 w-8 -rotate-90" viewBox="0 0 28 28" aria-hidden="true">
-                    <defs>
-                      <linearGradient id="klBepGaugeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%" stopColor="#34D399" />
-                        <stop offset="55%" stopColor="#38BDF8" />
-                        <stop offset="100%" stopColor="#FBBF24" />
-                      </linearGradient>
-                    </defs>
+                <div className="relative flex h-9 w-9 shrink-0 items-center justify-center">
+                  <svg className="h-9 w-9 -rotate-90" viewBox="0 0 28 28" aria-hidden="true">
                     <circle
                       cx="14"
                       cy="14"
                       r={gaugeRadius}
                       fill="none"
                       stroke="rgba(255,255,255,0.14)"
-                      strokeWidth="2.8"
+                      strokeWidth="2.6"
                     />
                     <circle
                       cx="14"
                       cy="14"
                       r={gaugeRadius}
                       fill="none"
-                      stroke="url(#klBepGaugeGrad)"
-                      strokeWidth="2.8"
+                      stroke={bepClamped >= 100 ? '#34d399' : 'var(--accent-bright)'}
+                      strokeWidth="2.6"
                       strokeLinecap="round"
                       strokeDasharray={gaugeCircumference}
                       strokeDashoffset={gaugeDashOffset}
                       className="transition-all duration-700"
+                      style={{
+                        filter: 'drop-shadow(0 0 5px var(--accent-glow))',
+                      }}
                     />
                   </svg>
-                  <span className="absolute font-mono text-[9px] font-extrabold text-white tabular-nums">
+                  <span className="absolute font-mono text-[9px] font-bold text-white tabular-nums">
                     {bepClamped}%
                   </span>
                 </div>
               </div>
 
-              <p className="relative z-10 mt-2 font-mono text-sm font-extrabold text-white tabular-nums">
+              <p className="mt-2 font-mono text-sm font-bold text-white tabular-nums">
                 {formatIDR(todaySummary.revenue)}
               </p>
 
-              <div className="relative z-10 mt-2 flex items-center gap-2">
-                <div className="kl-shimmer-bar relative h-2 flex-1 overflow-hidden rounded-full bg-white/15">
-                  <div
-                    className="relative h-full overflow-hidden rounded-full bg-gradient-to-r from-emerald-400 via-sky-300 to-amber-300 transition-all duration-500"
-                    style={{ width: `${Math.min(100, Math.max(8, bepClamped))}%` }}
-                  />
-                </div>
-                <span className="kl-badge-sync h-2 w-2 shrink-0 rounded-full bg-amber-300" />
+              <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/12">
+                <div
+                  className="kl-bep-progress-flow h-full rounded-full transition-all duration-500"
+                  style={{ width: `${Math.min(100, Math.max(6, bepClamped))}%` }}
+                />
               </div>
             </button>
 
@@ -991,7 +1043,57 @@ function DashboardShell() {
         })}
       </div>
 
-      <div className="mt-6 border-t border-white/10 pt-3">
+      <div className="mt-5 space-y-2.5 border-t border-white/10 pt-3">
+        {!collapsed ? (
+          <div className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/[0.05] px-2.5 py-2 backdrop-blur-sm">
+            <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-white/60">
+              Suasana
+            </span>
+            <div className="flex items-center gap-1.5" role="group" aria-label="Pilih suasana warna">
+              {themeOptions.map((opt) => {
+                const selected = atmosphereTheme === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setAtmosphereTheme(opt.id)}
+                    title={`Tema ${opt.label}`}
+                    aria-pressed={selected}
+                    className={`flex items-center gap-1.5 rounded-full px-2 py-1 text-[10px] font-semibold cursor-pointer ${
+                      selected
+                        ? 'bg-white/20 text-white ring-1 ring-white/55 shadow-[0_0_12px_-2px_var(--accent-glow)]'
+                        : 'text-white/65 hover:bg-white/10 hover:text-white'
+                    }`}
+                  >
+                    <span
+                      className="h-3 w-3 rounded-full shrink-0 ring-1 ring-white/45"
+                      style={{ background: opt.swatch }}
+                    />
+                    <span className={selected ? 'inline whitespace-nowrap' : 'sr-only'}>
+                      {opt.label}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ) : (
+          <div className="flex justify-center">
+            <button
+              type="button"
+              onClick={cycleAtmosphereTheme}
+              title={`Ganti suasana (saat ini: ${themeOptions.find((t) => t.id === atmosphereTheme)?.label})`}
+              className="flex h-8 w-8 items-center justify-center rounded-xl border border-white/15 bg-white/[0.06] hover:bg-white/[0.14] cursor-pointer"
+            >
+              <span
+                className="h-4 w-4 rounded-full ring-1 ring-white/55 shadow-[0_0_10px_var(--accent-glow)]"
+                style={{
+                  background: themeOptions.find((t) => t.id === atmosphereTheme)?.swatch,
+                }}
+              />
+            </button>
+          </div>
+        )}
         <div
           onPointerMove={(e) => !collapsed && updateCardCursorVars(e, 2.0)}
           onPointerLeave={resetCardCursorVars}
@@ -1009,21 +1111,21 @@ function DashboardShell() {
               openProfileWithAnim();
             }
           }}
-          className={`kl-macos-press kl-cursor-spot kl-spot-subtle kl-tilt-card relative flex items-center gap-2 overflow-hidden rounded-2xl border border-white/15 bg-white/[0.06] p-2 transition-all duration-200 hover:border-white/35 hover:bg-white/[0.11] ${
+          className={`kl-macos-press relative flex items-center gap-2 overflow-hidden rounded-2xl border border-white/15 bg-white/[0.06] p-2 transition-all duration-200 hover:border-white/35 hover:bg-white/[0.11] ${
             !collapsed ? 'cursor-pointer justify-between' : 'justify-center'
           }`}
         >
           <div className="relative z-10 flex items-center gap-2.5 min-w-0">
             <ProfileAvatar
-              name={user.displayName}
-              email={user.email}
-              photoUrl={localPhotoUrl ?? user.photoURL}
+              name={user?.displayName || 'Mode Preview'}
+              email={user?.email || 'preview@kasirloka.local'}
+              photoUrl={localPhotoUrl ?? user?.photoURL ?? null}
               onPickPhoto={setLocalPhotoUrl}
             />
             {!collapsed && (
               <div className="min-w-0 text-left">
                 <p className="truncate text-xs font-bold text-white">
-                  {user.displayName || 'Pemilik Usaha'}
+                  {user?.displayName || (localPreview ? 'Mode Preview' : 'Pemilik Usaha')}
                 </p>
                 <p className="truncate text-[10px] text-slate-300/75">{activeBranch.name}</p>
               </div>
@@ -1065,31 +1167,33 @@ function DashboardShell() {
   );
 
   const renderSidebarLightBg = () => (
-    <div className="pointer-events-none absolute inset-0 overflow-hidden">
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+      {/* Subtle architectural grid texture */}
       <div
-        className="kl-aurora-a absolute -top-20 -left-16 h-64 w-64 rounded-full blur-3xl"
+        className="absolute inset-0 opacity-[0.04]"
         style={{
-          background: 'radial-gradient(circle, rgba(255,255,255,0.055) 0%, transparent 72%)',
+          backgroundImage:
+            'linear-gradient(to right, rgba(255,255,255,1) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,1) 1px, transparent 1px)',
+          backgroundSize: '28px 28px',
         }}
       />
+      {/* Flowing volumetric aurora curtains */}
+      <div className="kl-sb-aurora-1 absolute -top-24 -left-16 h-80 w-80 rounded-full" />
+      <div className="kl-sb-aurora-2 absolute bottom-4 -right-24 h-80 w-80 rounded-full" />
+      <div className="kl-sb-aurora-3 absolute top-[38%] -left-20 h-64 w-64 rounded-full" />
+      {/* Sweeping diagonal volumetric light shaft */}
+      <div className="kl-sb-shaft absolute -top-[10%] left-0 h-[130%] w-24" />
+      {/* Live cursor-tracked spotlight inside sidebar */}
+      <div className="kl-sb-spotlight absolute inset-0" />
+      {/* Soft top glass sheen */}
       <div
-        className="kl-aurora-b absolute bottom-12 -right-20 h-72 w-72 rounded-full blur-3xl"
+        className="absolute inset-x-0 top-0 h-36 opacity-50"
         style={{
-          background: 'radial-gradient(circle, rgba(186,230,253,0.045) 0%, transparent 72%)',
+          background: 'linear-gradient(180deg, rgba(255,255,255,0.12) 0%, transparent 100%)',
         }}
       />
-      <span
-        className="kl-sb-spark absolute top-28 left-7 h-1.5 w-1.5 rounded-full bg-white/35"
-        style={{ animationDelay: '0s' }}
-      />
-      <span
-        className="kl-sb-spark absolute top-2/3 left-16 h-1 w-1 rounded-full bg-white/35"
-        style={{ animationDelay: '-2.2s' }}
-      />
-      <span
-        className="kl-sb-spark absolute bottom-28 right-12 h-1.5 w-1.5 rounded-full bg-white/30"
-        style={{ animationDelay: '-4.4s' }}
-      />
+      {/* Animated vertical glowing edge ribbon */}
+      <div className="kl-sb-edge-light absolute top-0 bottom-0 right-0 w-[1.5px]" />
     </div>
   );
 
@@ -1097,384 +1201,123 @@ function DashboardShell() {
 
   return (
     <div
-      className="min-h-screen text-slate-900 flex"
-      style={{
-        background: 'linear-gradient(135deg, #E7EEF5 0%, #F2EDE4 50%, #E5DFD4 100%)',
-      }}
+      data-kl-theme={atmosphereTheme}
+      className="kl-app-canvas relative min-h-screen text-slate-900 flex"
     >
-      <CursorFollowerAura disabled={quietSidebarMotion} />
+      {/* Global Volumetric Sunlight Rays, Bokeh, Cursor Light Halo, Scroll Progress & Dual-Ring Ripples */}
+      <AmbientMotionLayer />
+      {/* Subtle architectural dot matrix */}
+      <div aria-hidden="true" className="no-print pointer-events-none fixed inset-0 overflow-hidden z-0">
+        <div className="kl-canvas-dots absolute inset-0" />
+      </div>
 
       <style>{`
-        @keyframes klAuroraA {
-          0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-          50% { transform: translate3d(34px, 58px, 0) scale(1.14); }
-        }
-        @keyframes klAuroraB {
-          0%, 100% { transform: translate3d(0, 0, 0) scale(1.05); }
-          50% { transform: translate3d(-38px, -62px, 0) scale(0.94); }
-        }
-        @keyframes klSidebarSparkFloat {
-          0%, 100% { transform: translate3d(0, 0, 0) scale(0.85); opacity: 0.16; }
-          50% { transform: translate3d(5px, -16px, 0) scale(1.2); opacity: 0.45; }
-        }
-        @keyframes klBadgeSync {
-          0%, 100% { opacity: 1; transform: scale(1); }
-          50% { opacity: 0.5; transform: scale(0.96); }
-        }
-        @keyframes klNavEntrance {
-          from { opacity: 0; transform: translateX(-8px); }
-          to { opacity: 1; transform: translateX(0); }
-        }
         @keyframes klHintSlideIn {
-          from { opacity: 0; transform: translateY(3px); }
+          from { opacity: 0; transform: translateY(2px); }
           to { opacity: 1; transform: translateY(0); }
         }
         @keyframes klModalSpringIn {
-          from { opacity: 0; transform: translateY(14px) scale(0.965); }
+          from { opacity: 0; transform: translateY(8px) scale(0.985); }
           to { opacity: 1; transform: translateY(0) scale(1); }
-        }
-        @keyframes klProfileSweep {
-          0% { transform: translateX(-120%) skewX(-18deg); opacity: 0; }
-          35% { opacity: 0.34; }
-          100% { transform: translateX(240%) skewX(-18deg); opacity: 0; }
         }
         @keyframes klViewEnter {
-          from { opacity: 0; transform: translateY(8px) scale(0.992); }
-          to { opacity: 1; transform: translateY(0) scale(1); }
+          from { opacity: 0; transform: translateY(8px); }
+          to { opacity: 1; transform: translateY(0); }
         }
         @keyframes klTabSlideFromRight {
-          from { opacity: 0; transform: translateX(22px); }
+          from { opacity: 0; transform: translateX(14px); }
           to { opacity: 1; transform: translateX(0); }
         }
         @keyframes klTabSlideFromLeft {
-          from { opacity: 0; transform: translateX(-22px); }
+          from { opacity: 0; transform: translateX(-14px); }
           to { opacity: 1; transform: translateX(0); }
         }
-        @keyframes klShimmerSlide {
-          0% { transform: translateX(-140%) skewX(-18deg); }
-          100% { transform: translateX(280%) skewX(-18deg); }
-        }
-        @keyframes klArrowNudge {
-          0%, 100% { transform: translateX(0); }
-          50% { transform: translateX(3px); }
-        }
-        @keyframes klPeakGlow {
-          0%, 100% { box-shadow: 0 0 0 0 rgba(5, 150, 105, 0.25); }
-          50% { box-shadow: 0 0 14px 2px rgba(16, 185, 129, 0.38); }
-        }
-        @keyframes klCursorBloom {
-          0% { transform: translate(-50%, -50%) scale(0.35); opacity: 0.32; }
-          100% { transform: translate(-50%, -50%) scale(1.65); opacity: 0; }
-        }
-        @keyframes klMacRipple {
-          0% { transform: scale(0.2); opacity: 0.35; }
-          100% { transform: scale(2.25); opacity: 0; }
-        }
         @keyframes klPulseBarRise {
-          0% { transform: scaleY(0.2); opacity: 0.6; }
-          100% { transform: scaleY(1); opacity: 1; }
+          from { transform: scaleY(0.2); opacity: 0.55; }
+          to { transform: scaleY(1); opacity: 1; }
         }
-        @keyframes klTodayBreath {
-          0%, 100% { box-shadow: 0 0 0 0 rgba(20, 38, 62, 0.22); }
-          50% { box-shadow: 0 0 12px 2px rgba(20, 38, 62, 0.18); }
-        }
-        @keyframes klOutletRing {
-          0% { transform: scale(0.985); }
-          55% { transform: scale(1.01); }
-          100% { transform: scale(1); }
-        }
-        @keyframes klBeaconPulse {
-          0%, 100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.16); }
-          50% { box-shadow: 0 0 0 4px rgba(255, 255, 255, 0); }
-        }
-        @keyframes klLogoFloat {
-          0%, 100% { transform: translateY(0px); }
-          50% { transform: translateY(-1.5px); }
-        }
-        @keyframes klBrandAuraSpin {
-          0% { transform: rotate(0deg) scale(1); opacity: 0.3; }
-          50% { transform: rotate(180deg) scale(1.12); opacity: 0.58; }
-          100% { transform: rotate(360deg) scale(1); opacity: 0.3; }
-        }
-        @keyframes klTextSheen {
-          0%, 72% { background-position: -180% 0; }
-          100% { background-position: 220% 0; }
-        }
-        @keyframes klSubTracking {
-          0%, 100% { letter-spacing: 0.15em; opacity: 0.72; }
-          50% { letter-spacing: 0.21em; opacity: 1; }
-        }
-        @keyframes klHeaderBeam {
-          0% { transform: translateX(-100%); }
-          100% { transform: translateX(260%); }
-        }
-        @keyframes klDotPing {
-          0%, 100% { transform: scale(1); opacity: 0.95; }
-          50% { transform: scale(1.45); opacity: 0.45; }
-        }
-        @keyframes klIconCompass { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(16deg); } }
-        @keyframes klIconHop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
-        @keyframes klIconTilt { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-8deg); } }
-        @keyframes klIconBars { 0%, 100% { transform: scaleY(0.94); } 50% { transform: scaleY(1.1); } }
-        @keyframes klIconTick { 0%, 80%, 100% { transform: rotate(0deg); } 88% { transform: rotate(12deg); } }
-
-        .kl-cursor-bloom {
-          position: fixed;
-          border-radius: 9999px;
-          background: radial-gradient(
-            circle,
-            rgba(255, 255, 255, 0.28) 0%,
-            rgba(125, 211, 252, 0.12) 48%,
-            transparent 78%
-          );
-          filter: blur(12px);
-          animation: klCursorBloom 620ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
-
-        .kl-cursor-spot {
-          --hx: 50%;
-          --hy: 50%;
-          --rx: 0deg;
-          --ry: 0deg;
-        }
-        .kl-cursor-spot::before {
-          content: "";
-          pointer-events: none;
-          position: absolute;
-          inset: 0;
-          border-radius: inherit;
-          opacity: 0;
-          transition: opacity 280ms ease;
-          background: radial-gradient(
-            190px circle at var(--hx) var(--hy),
-            rgba(255, 255, 255, 0.14),
-            rgba(186, 230, 253, 0.06) 52%,
-            transparent 80%
-          );
-          z-index: 1;
-        }
-        .kl-cursor-spot.kl-spot-subtle::before {
-          background: radial-gradient(
-            135px circle at var(--hx) var(--hy),
-            rgba(255, 255, 255, 0.075),
-            transparent 78%
-          );
-        }
-        .kl-cursor-spot:hover::before {
-          opacity: 1;
-        }
-        .kl-tilt-card {
-          transform: perspective(700px) rotateX(var(--rx)) rotateY(var(--ry));
-          transform-style: preserve-3d;
-        }
-
         .kl-macos-press {
-          transition: transform 260ms cubic-bezier(0.22, 1.4, 0.32, 1), box-shadow 200ms ease, border-color 200ms ease, background-color 200ms ease;
+          transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease, border-color 180ms ease, background-color 180ms ease;
         }
         .kl-macos-press:active {
-          transform: scale(0.955) !important;
-          transition-duration: 75ms;
+          transform: scale(0.98);
         }
-        .kl-mac-ripple {
-          pointer-events: none;
-          position: absolute;
-          border-radius: 9999px;
-          background: radial-gradient(circle, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0) 70%);
-          animation: klMacRipple 520ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
-        .kl-mac-ripple-dark {
-          background: radial-gradient(circle, rgba(20,38,62,0.14) 0%, rgba(20,38,62,0) 70%);
-        }
-
         .kl-view-enter {
-          animation: klViewEnter 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+          animation: klViewEnter 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
         }
         .kl-tab-slide-right {
-          animation: klTabSlideFromRight 300ms cubic-bezier(0.22, 1.15, 0.36, 1) both;
+          animation: klTabSlideFromRight 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
         }
         .kl-tab-slide-left {
-          animation: klTabSlideFromLeft 300ms cubic-bezier(0.22, 1.15, 0.36, 1) both;
+          animation: klTabSlideFromLeft 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
         }
-        .kl-shimmer-bar::after {
-          content: "";
-          position: absolute;
-          inset: 0;
-          width: 45%;
-          background: linear-gradient(90deg, transparent, rgba(255,255,255,0.45), transparent);
-          animation: klShimmerSlide 2.6s ease-in-out infinite;
+        .kl-nav-hint {
+          animation: klHintSlideIn 180ms ease-out both;
         }
-        .kl-arrow-nudge:hover .kl-nudge-target {
-          display: inline-block;
-          animation: klArrowNudge 0.8s ease-in-out infinite;
+        .kl-modal-enter {
+          animation: klModalSpringIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
         }
-        .kl-peak-glow {
-          animation: klPeakGlow 2.4s ease-in-out infinite;
-        }
-        .kl-profile-sweep {
-          animation: klProfileSweep 680ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-        }
-
         .kl-pulse-bar {
           transform-origin: bottom;
-          animation: klPulseBarRise 580ms cubic-bezier(0.22, 1.2, 0.36, 1) both;
+          animation: klPulseBarRise 440ms cubic-bezier(0.22, 1, 0.36, 1) both;
         }
-        .kl-today-breath { animation: klTodayBreath 2.6s ease-in-out infinite; }
-        .kl-outlet-switch-anim { animation: klOutletRing 620ms cubic-bezier(0.22, 1.25, 0.36, 1); }
-
-        .kl-dock-group:hover .kl-dock-item { opacity: 0.9; }
-        .kl-dock-group .kl-dock-item:hover {
-          opacity: 1;
-          transform: translateY(-2px) scale(1.015);
-          box-shadow: 0 10px 20px -10px rgba(20, 38, 62, 0.22);
+        .kl-dock-item {
+          transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms ease, background-color 180ms ease;
         }
-
-        .kl-aurora-a { animation: klAuroraA 13s ease-in-out infinite; }
-        .kl-aurora-b { animation: klAuroraB 16s ease-in-out infinite; }
-        .kl-sb-spark { animation: klSidebarSparkFloat 6s ease-in-out infinite; }
-        .kl-badge-sync { animation: klBadgeSync 2.4s ease-in-out infinite; }
-        .kl-nav-enter { animation: klNavEntrance 380ms cubic-bezier(0.22, 1, 0.36, 1) both; }
-        .kl-nav-hint { animation: klHintSlideIn 220ms ease both; }
-        .kl-modal-enter { animation: klModalSpringIn 300ms cubic-bezier(0.22, 1.32, 0.36, 1) both; }
-        .kl-beacon { animation: klBeaconPulse 3.2s ease-in-out infinite; }
-        .kl-brand-logo { animation: klLogoFloat 4.2s ease-in-out infinite; }
-
-        .kl-brand-wrap:hover .kl-brand-aura {
-          animation-duration: 3.2s;
-          opacity: 0.72;
+        .kl-dock-item:hover {
+          transform: translateY(-1px);
+          border-color: #cbd5e1;
         }
-        .kl-brand-wrap:hover .kl-brand-logo {
-          transform: translateY(-2px) rotate(-3deg) scale(1.06);
+        @media (prefers-reduced-motion: reduce) {
+          .kl-view-enter, .kl-tab-slide-right, .kl-tab-slide-left, .kl-modal-enter, .kl-pulse-bar, .kl-nav-hint {
+            animation: none !important;
+          }
         }
-        .kl-brand-aura {
-          animation: klBrandAuraSpin 9s linear infinite;
-          background: conic-gradient(
-            from 0deg,
-            rgba(52, 211, 153, 0.45),
-            rgba(56, 189, 248, 0.52),
-            rgba(251, 191, 36, 0.32),
-            rgba(52, 211, 153, 0.45)
-          );
-        }
-        .kl-brand-title-shine {
-          background: linear-gradient(
-            110deg,
-            #ffffff 0%,
-            #ffffff 38%,
-            #bae6fd 50%,
-            #ffffff 62%,
-            #ffffff 100%
-          );
-          background-size: 240% 100%;
-          -webkit-background-clip: text;
-          background-clip: text;
-          color: transparent;
-          animation: klTextSheen 5.5s ease-in-out infinite;
-        }
-        .kl-brand-wrap:hover .kl-brand-title-shine {
-          animation-duration: 1.4s;
-        }
-        .kl-brand-sub {
-          animation: klSubTracking 4.4s ease-in-out infinite;
-        }
-        .kl-brand-dot {
-          animation: klDotPing 2.2s ease-in-out infinite;
-        }
-        .kl-header-beam {
-          animation: klHeaderBeam 4.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-        }
-        .kl-collapse-btn:hover svg {
-          transform: translateX(-2px);
-        }
-        .kl-collapse-btn svg {
-          transition: transform 220ms cubic-bezier(0.22, 1.4, 0.32, 1);
-        }
-
-        .kl-ico-compass { animation: klIconCompass 6s ease-in-out infinite; }
-        .kl-ico-cart { animation: klIconHop 3.2s ease-in-out infinite; }
-        .kl-ico-chef { animation: klIconTilt 4s ease-in-out infinite; }
-        .kl-ico-box { animation: klIconHop 4.8s ease-in-out infinite; }
-        .kl-ico-users { animation: klIconTilt 5.2s ease-in-out infinite; }
-        .kl-ico-doc { animation: klIconHop 5.5s ease-in-out infinite; }
-        .kl-ico-bank { animation: klIconBars 4.4s ease-in-out infinite; }
-        .kl-ico-bars { animation: klIconBars 3.6s ease-in-out infinite; transform-origin: bottom; }
-        .kl-ico-shake { animation: klIconTilt 4.6s ease-in-out infinite; }
-        .kl-ico-calc { animation: klIconTilt 6.2s ease-in-out infinite; }
-        .kl-ico-percent { animation: klIconCompass 7.5s ease-in-out infinite; }
-        .kl-ico-clock { animation: klIconTick 4.2s ease-in-out infinite; transform-origin: center; }
-
-        .kl-sidebar-quiet .kl-aurora-a,
-        .kl-sidebar-quiet .kl-aurora-b,
-        .kl-sidebar-quiet .kl-sb-spark,
-        .kl-sidebar-quiet .kl-badge-sync,
-        .kl-sidebar-quiet .kl-beacon,
-        .kl-sidebar-quiet .kl-brand-logo,
-        .kl-sidebar-quiet .kl-brand-aura,
-        .kl-sidebar-quiet .kl-brand-title-shine,
-        .kl-sidebar-quiet .kl-brand-sub,
-        .kl-sidebar-quiet .kl-brand-dot,
-        .kl-sidebar-quiet .kl-header-beam,
-        .kl-sidebar-quiet .kl-shimmer-bar::after,
-        .kl-sidebar-quiet .kl-peak-glow,
-        .kl-sidebar-quiet .kl-cursor-spot::before,
-        .kl-sidebar-quiet [class*="kl-ico-"] { animation: none !important; }
       `}</style>
 
-      {/* Desktop Navy Sidebar */}
+      {/* Desktop Living Light Sidebar */}
       <aside
-        className={`no-print relative hidden lg:flex flex-col overflow-visible border-r border-[#14263E]/25 bg-[#14263E] text-slate-100 transition-all duration-200 shrink-0 sticky top-0 h-screen ${
-          quietSidebarMotion ? 'kl-sidebar-quiet' : ''
-        } ${sidebarCollapsed ? 'w-[78px]' : 'w-[266px]'}`}
+        className={`no-print kl-sidebar-live relative hidden lg:flex flex-col overflow-visible border-r border-white/[0.1] text-slate-100 shrink-0 sticky top-0 h-screen ${
+          sidebarCollapsed ? 'w-[76px]' : 'w-[268px]'
+        }`}
       >
         {renderSidebarLightBg()}
 
-        <div className="relative z-10 flex h-16 items-center justify-between px-4">
+        <div className="relative z-10 flex h-16 items-center justify-between border-b border-white/[0.08] px-4">
           <button
             type="button"
-            onClick={(e) => {
-              triggerMacRipple(e);
-              navigateTo('overview');
-            }}
-            className="kl-brand-wrap kl-macos-press relative flex items-center gap-2.5 whitespace-nowrap shrink-0 cursor-pointer rounded-xl px-1 py-0.5"
+            onClick={() => navigateTo('overview')}
+            className="flex items-center gap-2.5 whitespace-nowrap shrink-0 cursor-pointer rounded-xl px-1 py-0.5"
           >
-            <span className="relative flex h-8 w-8 items-center justify-center shrink-0">
-              <span
-                aria-hidden="true"
-                className="kl-brand-aura pointer-events-none absolute -inset-[2px] rounded-[11px] blur-[3px]"
-              />
+            <div className="relative flex h-8 w-8 shrink-0 items-center justify-center">
+              <span aria-hidden="true" className="kl-brand-halo absolute -inset-1 rounded-xl" />
               <svg
                 width="30"
                 height="30"
                 viewBox="0 0 28 28"
                 fill="none"
                 aria-hidden="true"
-                className="kl-brand-logo relative z-10 transition-transform duration-300"
+                className="relative z-10 shrink-0 rounded-lg shadow-md"
               >
                 <rect width="28" height="28" rx="8" fill="#FFFFFF" />
                 <path
                   d="M8.5 18.5L13.5 9.5L18.5 18.5M10.5 15.5H16.5"
-                  stroke="#14263E"
+                  stroke="#0F1E32"
                   strokeWidth="2.1"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 />
-                <circle
-                  cx="20"
-                  cy="9.5"
-                  r="2"
-                  fill="#14263E"
-                  className="kl-brand-dot origin-center"
-                />
+                <circle cx="20" cy="9.5" r="2" fill="var(--accent)" />
               </svg>
-            </span>
+            </div>
 
             {!sidebarCollapsed && (
               <div className="text-left">
-                <span className="kl-brand-title-shine font-display text-base font-extrabold tracking-tight block leading-none">
+                <span className="font-display text-base font-bold tracking-tight text-white block leading-none">
                   KasirLoka
                 </span>
-                <span className="kl-brand-sub mt-0.5 flex items-center gap-1 text-[9px] font-semibold uppercase text-sky-200/90">
-                  <span className="kl-brand-dot h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                  <span>Smart F&amp;B Cloud</span>
+                <span className="mt-1 block text-[10px] font-medium text-white/60">
+                  Operasional F&amp;B
                 </span>
               </div>
             )}
@@ -1483,20 +1326,13 @@ function DashboardShell() {
           {!sidebarCollapsed && (
             <button
               type="button"
-              onClick={(e) => {
-                triggerMacRipple(e);
-                setSidebarCollapsed(true);
-              }}
-              className="kl-collapse-btn kl-macos-press relative overflow-hidden flex h-7 w-7 items-center justify-center rounded-lg text-white/80 hover:bg-white/10 hover:text-white cursor-pointer"
+              onClick={() => setSidebarCollapsed(true)}
+              className="fnb-press flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 hover:bg-white/10 hover:text-white cursor-pointer"
               title="Ciutkan sidebar"
             >
               <PanelLeftClose className="h-4 w-4" />
             </button>
           )}
-
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px overflow-hidden bg-white/10">
-            <div className="kl-header-beam h-full w-1/2 bg-gradient-to-r from-transparent via-emerald-300/60 to-transparent" />
-          </div>
         </div>
 
         {sidebarCollapsed && (
@@ -1524,18 +1360,41 @@ function DashboardShell() {
           onClick={() => setMobileNavOpen(false)}
         >
           <aside
-            className={`relative flex h-full w-72 max-w-[85vw] flex-col overflow-hidden bg-[#14263E] text-slate-100 shadow-2xl ${
+            className={`kl-sidebar-live relative flex h-full w-72 max-w-[85vw] flex-col overflow-hidden text-slate-100 shadow-2xl ${
               quietSidebarMotion ? 'kl-sidebar-quiet' : ''
             }`}
             onClick={(e) => e.stopPropagation()}
           >
             {renderSidebarLightBg()}
             <div className="relative z-10 flex h-16 items-center justify-between border-b border-white/10 px-4">
-              <span className="font-display text-lg font-extrabold text-white">KasirLoka</span>
+              <div className="flex items-center gap-2.5">
+                <div className="relative flex h-7 w-7 shrink-0 items-center justify-center">
+                  <span aria-hidden="true" className="kl-brand-halo absolute -inset-1 rounded-lg" />
+                  <svg
+                    width="26"
+                    height="26"
+                    viewBox="0 0 28 28"
+                    fill="none"
+                    aria-hidden="true"
+                    className="relative z-10 shrink-0 rounded-lg shadow-md"
+                  >
+                    <rect width="28" height="28" rx="8" fill="#FFFFFF" />
+                    <path
+                      d="M8.5 18.5L13.5 9.5L18.5 18.5M10.5 15.5H16.5"
+                      stroke="#0F1E32"
+                      strokeWidth="2.1"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                    <circle cx="20" cy="9.5" r="2" fill="var(--accent)" />
+                  </svg>
+                </div>
+                <span className="font-display text-lg font-extrabold text-white">KasirLoka</span>
+              </div>
               <button
                 type="button"
                 onClick={() => setMobileNavOpen(false)}
-                className="flex h-8 w-8 items-center justify-center rounded-lg text-white/80 hover:bg-white/10 hover:text-white"
+                className="flex h-8 w-8 items-center justify-center rounded-lg text-white/80 hover:bg-white/10 hover:text-white cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -1546,21 +1405,21 @@ function DashboardShell() {
       )}
 
       {/* Right Column: Clean Top Bar + Viewport */}
-      <div className="flex-1 min-w-0 flex flex-col">
-        <header className="no-print sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-[#14263E]/12 bg-[#FAF8F4]/92 px-4 backdrop-blur-md lg:px-8">
+      <div className="relative z-10 flex-1 min-w-0 flex flex-col">
+        <header className="no-print sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-slate-200/75 bg-white/80 px-4 backdrop-blur-md lg:px-8">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setMobileNavOpen(true)}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#14263E]/15 bg-white text-[#14263E] hover:bg-slate-50 lg:hidden"
+              className="fnb-press flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-[#0F1E32] hover:bg-slate-50 lg:hidden"
               aria-label="Buka navigasi"
             >
               <Menu className="h-4 w-4" />
             </button>
             <div className="flex items-center gap-2 text-xs text-slate-500 truncate">
-              <span className="hidden sm:inline font-semibold text-slate-400">KasirLoka</span>
+              <span className="hidden sm:inline font-medium text-slate-400">KasirLoka</span>
               <span className="hidden sm:inline text-slate-300">/</span>
-              <span className="font-bold text-[#0F1F35] truncate">
+              <span className="font-semibold text-[#0F1E32] truncate">
                 {currentNav?.label || 'Beranda Bisnis'}
               </span>
             </div>
@@ -1568,31 +1427,26 @@ function DashboardShell() {
 
           <button
             type="button"
-            onPointerMove={(e) => updateCardCursorVars(e, 1.0)}
-            onPointerLeave={resetCardCursorVars}
-            onClick={(e) => {
-              triggerMacRipple(e, true);
-              setCommandOpen(true);
-            }}
-            className="kl-macos-press kl-cursor-spot relative overflow-hidden hidden md:flex flex-1 max-w-sm items-center justify-between rounded-xl border border-[#14263E]/15 bg-white px-3.5 py-2 text-xs text-slate-400 transition-colors hover:border-[#14263E]/35 cursor-pointer"
+            onClick={() => setCommandOpen(true)}
+            className="fnb-press hidden md:flex flex-1 max-w-sm items-center justify-between rounded-xl border border-slate-200 bg-slate-50/75 px-3.5 py-2 text-xs text-slate-400 hover:border-slate-300 hover:bg-white cursor-pointer"
           >
-            <span className="relative z-10 flex items-center gap-2 truncate">
-              <Search className="h-3.5 w-3.5 text-[#14263E]/60 shrink-0" />
+            <span className="flex items-center gap-2 truncate">
+              <Search className="h-3.5 w-3.5 text-slate-400 shrink-0" />
               <span>Cari fitur, menu, stok, atau invoice...</span>
             </span>
-            <kbd className="relative z-10 rounded border border-[#14263E]/15 bg-[#FAF8F4] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#14263E]">
+            <kbd className="rounded border border-slate-200 bg-white px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-500">
               ⌘K
             </kbd>
           </button>
 
-          <div className="flex items-center gap-2.5 shrink-0">
-            <div className="hidden sm:flex items-center gap-1.5 rounded-xl border border-[#14263E]/15 bg-white px-3 py-1.5 text-xs">
-              <Store className="h-3.5 w-3.5 text-[#14263E] shrink-0" />
+          <div className="flex items-center gap-2 shrink-0">
+            <div className="hidden sm:flex items-center gap-1.5 rounded-xl border border-slate-200/80 bg-white/90 px-3 py-1.5 text-xs hover:border-slate-300 transition-colors shadow-2xs">
+              <Store className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
               <select
                 value={activeBranch.id}
                 onChange={(e) => handleSwitchBranch(e.target.value)}
                 aria-label="Pilih outlet aktif"
-                className="bg-transparent font-semibold text-[#0F1F35] focus:outline-none max-w-[170px] truncate"
+                className="bg-transparent font-semibold text-[#0F1E32] focus:outline-none max-w-[170px] truncate cursor-pointer"
               >
                 {state.branches.map((b) => (
                   <option key={b.id} value={b.id}>
@@ -1604,24 +1458,22 @@ function DashboardShell() {
 
             <button
               type="button"
-              onClick={(e) => {
-                triggerMacRipple(e, true);
-                setWorkspaceModalOpen(true);
-              }}
-              title="Impor Laporan JSON (Antigravity) & Kelola Data"
-              className="kl-macos-press relative overflow-hidden hidden sm:inline-flex items-center gap-1.5 rounded-xl border border-[#14263E]/15 bg-white px-3 py-2 text-xs font-bold text-[#14263E] transition-colors hover:bg-slate-50 whitespace-nowrap shrink-0 cursor-pointer"
+              onClick={() => setWorkspaceModalOpen(true)}
+              title="Impor Laporan JSON & Kelola Data"
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-xl border border-slate-200/80 bg-white/90 px-3 py-2 text-xs font-semibold text-slate-700 hover:border-slate-300 hover:bg-white whitespace-nowrap shrink-0 cursor-pointer shadow-2xs"
             >
-              <FileJson className="h-3.5 w-3.5 text-[#14263E]" />
-              <span>Impor Laporan</span>
+              <FileJson className="h-3.5 w-3.5 text-slate-500" />
+              <span>Impor Data</span>
             </button>
 
             <button
               type="button"
-              onClick={(e) => {
-                triggerMacRipple(e);
-                navigateTo(activeModule === 'pos' ? 'kitchen' : 'pos');
+              onClick={() => navigateTo(activeModule === 'pos' ? 'kitchen' : 'pos')}
+              className="kl-btn-shine inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold text-white whitespace-nowrap shrink-0 cursor-pointer"
+              style={{
+                backgroundColor: 'var(--accent)',
+                boxShadow: '0 8px 20px -8px var(--accent-glow)',
               }}
-              className="kl-macos-press relative overflow-hidden inline-flex items-center gap-1.5 rounded-xl bg-[#14263E] px-3.5 py-2 text-xs font-bold text-white transition-colors hover:bg-[#0F1E32] whitespace-nowrap shrink-0 cursor-pointer"
             >
               {activeModule === 'pos' ? (
                 <>
@@ -1686,10 +1538,10 @@ function DashboardShell() {
       >
         <div className="kl-modal-enter space-y-4 text-xs">
           {/* macOS Segmented Control with Sliding Indicator */}
-          <div className="relative grid grid-cols-2 rounded-xl border border-[#14263E]/15 bg-[#FAF8F4] p-1">
+          <div className="relative grid grid-cols-2 rounded-xl border border-[#0F1E32]/15 bg-slate-50 p-1">
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-lg bg-[#14263E] shadow-sm transition-transform duration-300 ease-[cubic-bezier(0.22,1.3,0.36,1)]"
+              className="pointer-events-none absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-lg bg-[#0F1E32] shadow-sm transition-transform duration-300 ease-[cubic-bezier(0.22,1.3,0.36,1)]"
               style={{
                 transform: profileTab === 'outlet' ? 'translateX(100%)' : 'translateX(0%)',
               }}
@@ -1711,7 +1563,7 @@ function DashboardShell() {
                     setProfileTab(key);
                   }}
                   className={`kl-macos-press relative z-10 overflow-hidden rounded-lg py-1.5 text-[11px] font-bold transition-colors duration-200 cursor-pointer ${
-                    active ? 'text-white' : 'text-slate-600 hover:text-[#14263E]'
+                    active ? 'text-white' : 'text-slate-600 hover:text-[#0F1E32]'
                   }`}
                 >
                   {label}
@@ -1723,7 +1575,7 @@ function DashboardShell() {
           <div
             onPointerMove={(e) => updateCardCursorVars(e, 1.8)}
             onPointerLeave={resetCardCursorVars}
-            className="kl-cursor-spot kl-tilt-card relative overflow-hidden rounded-2xl border border-white/15 bg-[#14263E] p-4 text-white shadow-lg"
+            className="relative overflow-hidden rounded-2xl border border-white/15 bg-[#0F1E32] p-4 text-white shadow-lg"
           >
             {profileOpeningAnim && (
               <div className="kl-profile-sweep pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-emerald-300/20 to-transparent" />
@@ -1731,27 +1583,29 @@ function DashboardShell() {
             <div className="relative z-10 flex items-center justify-between gap-3 min-w-0">
               <div className="flex items-center gap-3.5 min-w-0">
                 <ProfileAvatar
-                  name={user.displayName}
-                  email={user.email}
-                  photoUrl={localPhotoUrl ?? user.photoURL}
+                  name={user?.displayName || 'Mode Preview'}
+                  email={user?.email || 'preview@kasirloka.local'}
+                  photoUrl={localPhotoUrl ?? user?.photoURL ?? null}
                   onPickPhoto={setLocalPhotoUrl}
                   size="lg"
                 />
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <p className="truncate text-base font-extrabold tracking-tight text-white">
-                      {user.displayName || 'Pemilik Usaha'}
+                      {user?.displayName || (localPreview ? 'Mode Preview' : 'Pemilik Usaha')}
                     </p>
                     <span className="rounded-md bg-emerald-400/15 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-emerald-200 ring-1 ring-emerald-300/30">
-                      Owner
+                      {localPreview ? 'Preview' : 'Owner'}
                     </span>
                     <span className={`rounded-md px-1.5 py-0.5 text-[9px] font-bold ring-1 ${outletHealth.cls}`}>
                       {outletHealth.label}
                     </span>
                   </div>
                   <div className="mt-0.5 flex items-center gap-1.5">
-                    <p className="truncate text-[11px] text-white/80">{user.email}</p>
-                    {user.email && (
+                    <p className="truncate text-[11px] text-white/80">
+                      {user?.email || 'Data demo lokal (tidak tersimpan ke cloud)'}
+                    </p>
+                    {user?.email && (
                       <button
                         type="button"
                         onClick={(e) => {
@@ -1842,7 +1696,7 @@ function DashboardShell() {
                         triggerMacRipple(e, true);
                         navigateTo('sales');
                       }}
-                      className="kl-arrow-nudge kl-macos-press kl-cursor-spot kl-tilt-card relative overflow-hidden rounded-xl border border-[#14263E]/15 bg-[#FAF8F4] p-3 text-left hover:border-[#14263E]/35 cursor-pointer"
+                      className="kl-arrow-nudge kl-macos-press relative overflow-hidden rounded-xl border border-[#0F1E32]/15 bg-slate-50 p-3 text-left hover:border-[#0F1E32]/35 cursor-pointer"
                     >
                       <p className="relative z-10 text-[10px] font-semibold text-slate-500">Omzet Hari Ini</p>
                       <p className="relative z-10 mt-1 font-mono text-sm font-extrabold text-[#0F1F35] tabular-nums">
@@ -1861,15 +1715,15 @@ function DashboardShell() {
                         triggerMacRipple(e, true);
                         navigateTo('overview');
                       }}
-                      className="kl-macos-press kl-cursor-spot kl-tilt-card relative overflow-hidden rounded-xl border border-[#14263E]/15 bg-[#FAF8F4] p-3 text-left hover:border-[#14263E]/35 cursor-pointer"
+                      className="kl-macos-press relative overflow-hidden rounded-xl border border-[#0F1E32]/15 bg-slate-50 p-3 text-left hover:border-[#0F1E32]/35 cursor-pointer"
                     >
                       <div className="relative z-10 flex items-center justify-between">
                         <p className="text-[10px] font-semibold text-slate-500">Progress BEP</p>
-                        <span className="font-mono text-[10px] font-extrabold text-[#14263E] tabular-nums">
+                        <span className="font-mono text-[10px] font-extrabold text-[#0F1E32] tabular-nums">
                           {todaySummary.bepPct}%
                         </span>
                       </div>
-                      <div className="kl-shimmer-bar relative z-10 mt-2 h-2 w-full overflow-hidden rounded-full bg-[#14263E]/12">
+                      <div className="relative z-10 mt-2 h-2 w-full overflow-hidden rounded-full bg-[#0F1E32]/12">
                         <div
                           className="h-full rounded-full bg-gradient-to-r from-emerald-500 via-teal-400 to-sky-500 transition-all duration-700"
                           style={{ width: `${Math.min(100, Math.max(6, todaySummary.bepPct))}%` }}
@@ -1888,7 +1742,7 @@ function DashboardShell() {
                         triggerMacRipple(e, true);
                         navigateTo('pos');
                       }}
-                      className="kl-arrow-nudge kl-macos-press kl-cursor-spot kl-tilt-card relative overflow-hidden rounded-xl border border-[#14263E]/15 bg-[#FAF8F4] p-3 text-left hover:border-[#14263E]/35 cursor-pointer"
+                      className="kl-arrow-nudge kl-macos-press relative overflow-hidden rounded-xl border border-[#0F1E32]/15 bg-slate-50 p-3 text-left hover:border-[#0F1E32]/35 cursor-pointer"
                     >
                       <p className="relative z-10 text-[10px] font-semibold text-slate-500">Transaksi</p>
                       <p className="relative z-10 mt-1 font-mono text-sm font-extrabold text-[#0F1F35] tabular-nums">
@@ -1903,12 +1757,11 @@ function DashboardShell() {
                   {/* Ritme Omzet 7 Hari + Floating Tooltip */}
                   <div
                     onMouseLeave={() => setHoveredDay(null)}
-                    className="relative rounded-2xl border border-[#14263E]/15 bg-white p-3.5"
+                    className="relative rounded-2xl border border-slate-200 bg-white p-3.5"
                   >
                     <div className="flex items-center justify-between mb-2.5">
-                      <span className="inline-flex items-center gap-1.5 font-bold text-[#0F1F35]">
-                        <Sparkles className="h-3.5 w-3.5 text-[#14263E]" />
-                        <span>Ritme Omzet 7 Hari</span>
+                      <span className="font-semibold text-[#0F1E32]">
+                        Ritme Omzet 7 Hari
                       </span>
                       <span className="font-mono text-[10px] text-slate-500 tabular-nums">
                         {activePulseDay
@@ -1939,25 +1792,21 @@ function DashboardShell() {
                             className="relative flex flex-col items-center gap-1 h-full justify-end"
                           >
                             <div
-                              className={`pointer-events-none fixed sm:absolute bottom-full mb-2 z-30 ${tooltipAlignClass} w-max max-w-[165px] rounded-xl border border-white/15 bg-[#0F1F35] px-2.5 py-1.5 text-left text-white shadow-xl transition-all duration-150 ${
+                              className={`pointer-events-none fixed sm:absolute bottom-full mb-2 z-30 ${tooltipAlignClass} w-max max-w-[165px] rounded-xl border border-white/10 bg-[#0F1E32] px-2.5 py-1.5 text-left text-white shadow-xl transition-all duration-150 ${
                                 isHovered
                                   ? 'opacity-100 translate-y-0 scale-100'
                                   : 'opacity-0 translate-y-1.5 scale-95'
                               }`}
                             >
-                              <div className="flex items-center justify-between gap-2 text-[9px] font-bold uppercase tracking-wider text-sky-200">
+                              <div className="flex items-center justify-between gap-2 text-[9px] font-semibold text-teal-200">
                                 <span>{d.label}</span>
                                 {d.isToday ? (
-                                  <span className="rounded bg-emerald-400/20 px-1 py-0.5 text-emerald-300">
-                                    Hari ini
-                                  </span>
+                                  <span className="text-emerald-300">Hari ini</span>
                                 ) : d.isPeak ? (
-                                  <span className="rounded bg-amber-300/20 px-1 py-0.5 text-amber-200">
-                                    Peak
-                                  </span>
+                                  <span className="text-amber-300">Puncak</span>
                                 ) : null}
                               </div>
-                              <p className="mt-0.5 font-mono text-[11px] font-extrabold text-white tabular-nums">
+                              <p className="mt-0.5 font-mono text-[11px] font-bold text-white tabular-nums">
                                 {formatIDR(d.total)}
                               </p>
                               <p className="text-[9px] text-white/65 tabular-nums">
@@ -1965,7 +1814,7 @@ function DashboardShell() {
                               </p>
                               <span
                                 aria-hidden="true"
-                                className={`absolute -bottom-1 ${arrowAlignClass} h-2 w-2 rotate-45 border-b border-r border-white/15 bg-[#0F1F35]`}
+                                className={`absolute -bottom-1 ${arrowAlignClass} h-2 w-2 rotate-45 border-b border-r border-white/10 bg-[#0F1E32]`}
                               />
                             </div>
 
@@ -1973,30 +1822,25 @@ function DashboardShell() {
                               type="button"
                               onFocus={() => setHoveredDay(d.label)}
                               onBlur={() => setHoveredDay(null)}
-                              onClick={(e) => {
-                                triggerMacRipple(e, true);
-                                navigateTo('sales');
-                              }}
-                              className="kl-macos-press relative overflow-hidden group/bar flex flex-col items-center gap-1 h-full w-full justify-end rounded-lg cursor-pointer"
+                              onClick={() => navigateTo('sales')}
+                              className="fnb-press relative overflow-hidden group/bar flex flex-col items-center gap-1 h-full w-full justify-end rounded-lg cursor-pointer"
                             >
                               <div
-                                className={`relative w-full flex-1 flex items-end rounded-lg bg-[#FAF8F4] p-0.5 overflow-hidden transition-all duration-200 ${
-                                  isHovered
-                                    ? '-translate-y-0.5 ring-2 ring-[#14263E]/30 bg-[#F2EDE4]'
-                                    : ''
+                                className={`relative w-full flex-1 flex items-end rounded-lg bg-slate-100 p-0.5 overflow-hidden transition-all duration-200 ${
+                                  isHovered ? '-translate-y-0.5 ring-1 ring-[#0F766E]/40 bg-teal-50/60' : ''
                                 }`}
                               >
                                 <div
                                   style={{
                                     height: `${Math.max(10, d.pct)}%`,
-                                    animationDelay: `${idx * 65}ms`,
+                                    animationDelay: `${idx * 50}ms`,
                                   }}
-                                  className={`kl-pulse-bar w-full rounded-md transition-all duration-500 group-hover/bar:brightness-110 ${
+                                  className={`kl-pulse-bar w-full rounded-md transition-all duration-500 ${
                                     d.isToday
-                                      ? 'bg-[#14263E] kl-today-breath'
+                                      ? 'bg-[#0F1E32]'
                                       : d.isPeak
-                                      ? 'bg-emerald-600 kl-peak-glow'
-                                      : 'bg-emerald-500/75'
+                                      ? 'bg-[#0F766E]'
+                                      : 'bg-teal-600/55'
                                   }`}
                                 />
                               </div>
@@ -2021,13 +1865,13 @@ function DashboardShell() {
                         triggerMacRipple(e, true);
                         navigateTo('kitchen');
                       }}
-                      className="kl-dock-item kl-macos-press relative overflow-hidden flex items-center justify-between rounded-xl border border-[#14263E]/15 bg-white px-3 py-2.5 font-semibold text-slate-800 hover:bg-[#FAF8F4] cursor-pointer"
+                      className="kl-dock-item kl-macos-press relative overflow-hidden flex items-center justify-between rounded-xl border border-[#0F1E32]/15 bg-white px-3 py-2.5 font-semibold text-slate-800 hover:bg-slate-50 cursor-pointer"
                     >
                       <span className="inline-flex items-center gap-2">
-                        <ChefHat className="h-4 w-4 text-[#14263E]" />
+                        <ChefHat className="h-4 w-4 text-[#0F1E32]" />
                         <span>Layar Dapur</span>
                       </span>
-                      <span className="kl-badge-sync rounded-full bg-[#14263E]/10 px-2 py-0.5 font-mono text-[10px] font-bold text-[#14263E] ring-1 ring-[#14263E]/15">
+                      <span className="rounded-full bg-[#0F1E32]/10 px-2 py-0.5 font-mono text-[10px] font-bold text-[#0F1E32] ring-1 ring-[#0F1E32]/15">
                         {activeKitchenCount}
                       </span>
                     </button>
@@ -2037,13 +1881,13 @@ function DashboardShell() {
                         triggerMacRipple(e, true);
                         navigateTo('inventory');
                       }}
-                      className="kl-dock-item kl-macos-press relative overflow-hidden flex items-center justify-between rounded-xl border border-[#14263E]/15 bg-white px-3 py-2.5 font-semibold text-slate-800 hover:bg-[#FAF8F4] cursor-pointer"
+                      className="kl-dock-item kl-macos-press relative overflow-hidden flex items-center justify-between rounded-xl border border-[#0F1E32]/15 bg-white px-3 py-2.5 font-semibold text-slate-800 hover:bg-slate-50 cursor-pointer"
                     >
                       <span className="inline-flex items-center gap-2">
-                        <Package className="h-4 w-4 text-[#14263E]" />
+                        <Package className="h-4 w-4 text-[#0F1E32]" />
                         <span>Stok Kritis</span>
                       </span>
-                      <span className="kl-badge-sync rounded-full bg-amber-100 px-2 py-0.5 font-mono text-[10px] font-bold text-amber-800 ring-1 ring-amber-300/60">
+                      <span className="rounded-full bg-amber-100 px-2 py-0.5 font-mono text-[10px] font-bold text-amber-800 ring-1 ring-amber-300/60">
                         {criticalStockCount}
                       </span>
                     </button>
@@ -2052,17 +1896,17 @@ function DashboardShell() {
               ) : (
                 <div className="space-y-3">
                   <div
-                    className={`relative overflow-hidden rounded-2xl border border-[#14263E]/20 bg-gradient-to-br from-white via-[#FAF8F4] to-[#EBF1F6] p-3.5 space-y-2.5 shadow-sm ${
+                    className={`relative overflow-hidden rounded-2xl border border-[#0F1E32]/20 bg-gradient-to-br from-white via-slate-50 to-[#EBF1F6] p-3.5 space-y-2.5 shadow-sm ${
                       outletPulse ? 'kl-outlet-switch-anim' : ''
                     }`}
                   >
                     <div className="flex items-center justify-between">
-                      <label className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#14263E]">
+                      <label className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#0F1E32]">
                         <Store className="h-3.5 w-3.5" />
                         <span>Pindah Outlet Aktif</span>
                       </label>
-                      <span className="inline-flex items-center gap-1 rounded-full bg-[#14263E]/10 px-2 py-0.5 font-mono text-[9px] font-bold text-[#14263E]">
-                        <span className="kl-badge-sync h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#0F1E32]/10 px-2 py-0.5 font-mono text-[9px] font-bold text-[#0F1E32]">
+                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
                         {state.branches.length} outlet
                       </span>
                     </div>
@@ -2070,7 +1914,7 @@ function DashboardShell() {
                     <select
                       value={activeBranch.id}
                       onChange={(e) => handleSwitchBranch(e.target.value)}
-                      className="kl-macos-press w-full rounded-xl border border-[#14263E]/20 bg-white px-3 py-2 text-xs font-bold text-[#0F1F35] focus:border-[#14263E] focus:outline-none cursor-pointer"
+                      className="kl-macos-press w-full rounded-xl border border-[#0F1E32]/20 bg-white px-3 py-2 text-xs font-bold text-[#0F1F35] focus:border-[#0F1E32] focus:outline-none cursor-pointer"
                     >
                       {state.branches.map((b) => (
                         <option key={b.id} value={b.id}>
@@ -2093,8 +1937,8 @@ function DashboardShell() {
                               }}
                               className={`kl-macos-press relative overflow-hidden rounded-lg px-2.5 py-1 text-[10px] font-bold cursor-pointer ${
                                 isCurr
-                                  ? 'bg-[#14263E] text-white shadow-sm ring-1 ring-emerald-300/40'
-                                  : 'border border-[#14263E]/15 bg-white/85 text-slate-700 hover:bg-white'
+                                  ? 'bg-[#0F1E32] text-white shadow-sm ring-1 ring-emerald-300/40'
+                                  : 'border border-[#0F1E32]/15 bg-white/85 text-slate-700 hover:bg-white'
                               }`}
                             >
                               {b.name}
@@ -2108,7 +1952,7 @@ function DashboardShell() {
                       <div className="flex items-center justify-between text-[10px] text-slate-600">
                         <span>
                           Target BEP harian:{' '}
-                          <strong className="font-mono text-[#14263E]">
+                          <strong className="font-mono text-[#0F1E32]">
                             {formatIDR(activeDailyFixedCost)}
                           </strong>
                         </span>
@@ -2116,9 +1960,9 @@ function DashboardShell() {
                           {bepClamped}% tercapai
                         </span>
                       </div>
-                      <div className="kl-shimmer-bar relative h-1.5 w-full overflow-hidden rounded-full bg-[#14263E]/12">
+                      <div className="relative h-1.5 w-full overflow-hidden rounded-full bg-[#0F1E32]/12">
                         <div
-                          className="h-full rounded-full bg-gradient-to-r from-[#14263E] via-teal-600 to-emerald-500 transition-all duration-700"
+                          className="h-full rounded-full bg-gradient-to-r from-[#0F1E32] via-teal-600 to-emerald-500 transition-all duration-700"
                           style={{ width: `${Math.max(8, bepClamped)}%` }}
                         />
                       </div>
@@ -2132,10 +1976,10 @@ function DashboardShell() {
                         triggerMacRipple(e, true);
                         setQuietSidebarMotion((q) => !q);
                       }}
-                      className="kl-dock-item kl-macos-press relative overflow-hidden flex items-center justify-between rounded-xl border border-[#14263E]/15 bg-white px-3.5 py-2.5 font-semibold text-slate-800 hover:bg-[#FAF8F4] cursor-pointer"
+                      className="kl-dock-item kl-macos-press relative overflow-hidden flex items-center justify-between rounded-xl border border-[#0F1E32]/15 bg-white px-3.5 py-2.5 font-semibold text-slate-800 hover:bg-slate-50 cursor-pointer"
                     >
                       <span className="inline-flex items-center gap-2">
-                        <Waves className="h-4 w-4 text-[#14263E]" />
+                        <Waves className="h-4 w-4 text-[#0F1E32]" />
                         <span>Animasi &amp; Kursor</span>
                       </span>
                       <span
@@ -2155,13 +1999,13 @@ function DashboardShell() {
                         setProfileDashboardOpen(false);
                         setCommandOpen(true);
                       }}
-                      className="kl-arrow-nudge kl-dock-item kl-macos-press relative overflow-hidden flex items-center justify-between rounded-xl border border-[#14263E]/15 bg-white px-3.5 py-2.5 font-semibold text-slate-800 hover:bg-[#FAF8F4] cursor-pointer"
+                      className="kl-arrow-nudge kl-dock-item kl-macos-press relative overflow-hidden flex items-center justify-between rounded-xl border border-[#0F1E32]/15 bg-white px-3.5 py-2.5 font-semibold text-slate-800 hover:bg-slate-50 cursor-pointer"
                     >
                       <span className="inline-flex items-center gap-2">
-                        <Search className="h-4 w-4 text-[#14263E]" />
+                        <Search className="h-4 w-4 text-[#0F1E32]" />
                         <span>Command Search</span>
                       </span>
-                      <kbd className="rounded bg-[#FAF8F4] px-1.5 py-0.5 font-mono text-[10px] ring-1 ring-[#14263E]/10">
+                      <kbd className="rounded bg-slate-50 px-1.5 py-0.5 font-mono text-[10px] ring-1 ring-[#0F1E32]/10">
                         ⌘K
                       </kbd>
                     </button>
@@ -2172,10 +2016,10 @@ function DashboardShell() {
                         setProfileDashboardOpen(false);
                         setWorkspaceModalOpen(true);
                       }}
-                      className="kl-arrow-nudge kl-dock-item kl-macos-press relative overflow-hidden flex items-center justify-between rounded-xl border border-[#14263E]/15 bg-white px-3.5 py-2.5 font-semibold text-slate-800 hover:bg-[#FAF8F4] cursor-pointer"
+                      className="kl-arrow-nudge kl-dock-item kl-macos-press relative overflow-hidden flex items-center justify-between rounded-xl border border-[#0F1E32]/15 bg-white px-3.5 py-2.5 font-semibold text-slate-800 hover:bg-slate-50 cursor-pointer"
                     >
                       <span className="inline-flex items-center gap-2">
-                        <Database className="h-4 w-4 text-[#14263E]" />
+                        <Database className="h-4 w-4 text-[#0F1E32]" />
                         <span>Impor &amp; Data</span>
                       </span>
                       <span className="kl-nudge-target">→</span>
@@ -2222,7 +2066,7 @@ function DashboardShell() {
               value={commandQuery}
               onChange={(e) => setCommandQuery(e.target.value)}
               placeholder="Ketik fitur (cth: dapur, BEP, HPP), menu, pelanggan, atau invoice..."
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-4 text-sm text-slate-900 focus:border-[#14263E] focus:bg-white focus:outline-none"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-4 text-sm text-slate-900 focus:border-[#0F1E32] focus:bg-white focus:outline-none"
             />
           </div>
 
@@ -2241,9 +2085,9 @@ function DashboardShell() {
                           triggerMacRipple(e, true);
                           navigateTo(mod.id);
                         }}
-                        className="kl-macos-press relative overflow-hidden flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left font-medium text-slate-700 hover:bg-[#14263E]/10 hover:text-[#14263E]"
+                        className="kl-macos-press relative overflow-hidden flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left font-medium text-slate-700 hover:bg-[#0F1E32]/10 hover:text-[#0F1E32]"
                       >
-                        <Icon className="h-4 w-4 text-[#14263E]" />
+                        <Icon className="h-4 w-4 text-[#0F1E32]" />
                         <span>{mod.label}</span>
                       </button>
                     );
@@ -2271,7 +2115,7 @@ function DashboardShell() {
                           {p.sku} · {p.category}
                         </p>
                       </div>
-                      <span className="font-mono font-semibold text-[#14263E] tabular-nums">
+                      <span className="font-mono font-semibold text-[#0F1E32] tabular-nums">
                         {p.price > 0 ? formatIDR(p.price) : formatIDR(p.hpp)}
                       </span>
                     </button>
@@ -2333,16 +2177,20 @@ function DashboardShell() {
         open={workspaceModalOpen}
         onClose={() => !cloudBusy && setWorkspaceModalOpen(false)}
         title="Kelola Data & Impor Laporan Multi-Bulan"
-        subtitle={`Tersimpan otomatis di akun ${user.email}`}
+        subtitle={
+          localPreview
+            ? 'Mode Preview Lokal — perubahan hanya tersimpan sementara di browser'
+            : `Tersimpan otomatis di akun ${user?.email || ''}`
+        }
         maxWidthClass="max-w-xl"
       >
         <div className="space-y-4 text-xs max-h-[76vh] overflow-y-auto pr-1">
           <form
             onSubmit={handleImportJsonBundle}
-            className="rounded-xl border-2 border-[#14263E] bg-[#FAF8F4] p-4 space-y-3.5"
+            className="rounded-xl border-2 border-[#0F1E32] bg-slate-50 p-4 space-y-3.5"
           >
             <div className="space-y-1">
-              <div className="flex items-center gap-2 font-bold text-[#14263E]">
+              <div className="flex items-center gap-2 font-bold text-[#0F1E32]">
                 <FileJson className="h-4 w-4" />
                 <span>Impor Laporan JSON Multi-Bulan (Untuk Antigravity)</span>
               </div>
@@ -2360,7 +2208,7 @@ function DashboardShell() {
                   triggerMacRipple(e);
                   void handleCopyAntigravityPrompt();
                 }}
-                className="kl-macos-press relative overflow-hidden inline-flex items-center gap-1.5 rounded-lg bg-[#14263E] px-3.5 py-2 font-semibold text-white hover:bg-[#0F1E32]"
+                className="kl-macos-press relative overflow-hidden inline-flex items-center gap-1.5 rounded-lg bg-[#0F1E32] px-3.5 py-2 font-semibold text-white hover:bg-[#0F1E32]"
               >
                 {promptCopied ? (
                   <>
@@ -2376,11 +2224,11 @@ function DashboardShell() {
               </button>
             </div>
 
-            <details className="rounded-lg border border-[#14263E]/15 bg-white p-2.5">
+            <details className="rounded-lg border border-[#0F1E32]/15 bg-white p-2.5">
               <summary className="cursor-pointer font-semibold text-slate-700">
                 Lihat contoh format JSON standar KasirLoka
               </summary>
-              <pre className="mt-2 max-h-40 overflow-auto rounded-lg bg-[#14263E] p-3 font-mono text-[10px] leading-relaxed text-slate-200">
+              <pre className="mt-2 max-h-40 overflow-auto rounded-lg bg-[#0F1E32] p-3 font-mono text-[10px] leading-relaxed text-slate-200">
                 {ANTIGRAVITY_PROMPT_TEMPLATE}
               </pre>
             </details>
@@ -2398,7 +2246,7 @@ function DashboardShell() {
                   type="file"
                   accept=".json,application/json"
                   onChange={(e) => setJsonFile(e.target.files?.[0] ?? null)}
-                  className="block w-full text-[11px] text-slate-600 file:mr-2 file:rounded-lg file:border-0 file:bg-[#14263E]/10 file:px-2.5 file:py-1.5 file:font-semibold file:text-[#14263E] hover:file:bg-[#14263E]/20"
+                  className="block w-full text-[11px] text-slate-600 file:mr-2 file:rounded-lg file:border-0 file:bg-[#0F1E32]/10 file:px-2.5 file:py-1.5 file:font-semibold file:text-[#0F1E32] hover:file:bg-[#0F1E32]/20"
                 />
               </label>
 
@@ -2410,7 +2258,7 @@ function DashboardShell() {
                     onClick={() => setJsonMode('merge')}
                     className={`rounded-lg border px-2.5 py-1.5 font-semibold ${
                       jsonMode === 'merge'
-                        ? 'border-[#14263E] bg-[#14263E] text-white'
+                        ? 'border-[#0F1E32] bg-[#0F1E32] text-white'
                         : 'border-slate-200 bg-white text-slate-700'
                     }`}
                   >
@@ -2434,7 +2282,7 @@ function DashboardShell() {
             <button
               type="submit"
               disabled={cloudBusy || !jsonFile}
-              className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#14263E] px-3.5 py-2.5 font-semibold text-white hover:bg-[#0F1E32] disabled:opacity-50"
+              className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#0F1E32] px-3.5 py-2.5 font-semibold text-white hover:bg-[#0F1E32] disabled:opacity-50"
             >
               {cloudBusy ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -2466,7 +2314,7 @@ function DashboardShell() {
                 value={freshOutletName}
                 onChange={(e) => setFreshOutletName(e.target.value)}
                 placeholder="Nama Outlet Baru"
-                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 focus:border-[#14263E] focus:outline-none"
+                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 focus:border-[#0F1E32] focus:outline-none"
               />
               <input
                 type="number"
@@ -2474,13 +2322,13 @@ function DashboardShell() {
                 value={freshCapital}
                 onChange={(e) => setFreshCapital(e.target.value)}
                 placeholder="Modal Awal Kas (Rp)"
-                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 font-mono text-xs text-slate-900 focus:border-[#14263E] focus:outline-none"
+                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 font-mono text-xs text-slate-900 focus:border-[#0F1E32] focus:outline-none"
               />
             </div>
             <button
               type="submit"
               disabled={cloudBusy}
-              className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#14263E] px-3.5 py-2 font-semibold text-white hover:bg-[#0F1E32] disabled:opacity-60"
+              className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#0F1E32] px-3.5 py-2 font-semibold text-white hover:bg-[#0F1E32] disabled:opacity-60"
             >
               {cloudBusy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               <span>Reset &amp; Buat Outlet Kosong</span>

@@ -22,6 +22,7 @@ import {
 import { AccountSource, Product, ProductType, RecipeIngredient, WasteLog } from '../types';
 import { exportToCSV, formatIDR, formatNumber } from '../utils/format';
 import { Modal } from '../components/Modal';
+import { getMenuImage } from '../utils/menuMedia';
 
 const STAGE_META: {
   id: ProductType;
@@ -403,16 +404,15 @@ export function InventoryModule() {
     : 0;
 
   return (
-    <div className="space-y-6">
+    <div className="kl-dash-in space-y-6">
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-[var(--accent)]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
-            Supply & Recipe Pipeline · {activeBranch.name}
+          <p className="text-[11px] font-semibold tracking-wide text-[var(--accent)]">
+            Alur Stok &amp; Resep · {activeBranch.name}
           </p>
-          <h1 className="mt-1.5 font-display text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-primary)]">
-            Manajemen Stok, Produksi & Resep Menu
+          <h1 className="mt-1 font-display text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-primary)]">
+            Manajemen Stok, Produksi &amp; Resep Menu
           </h1>
           <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
             Alur 4 tahap terintegrasi: Bahan Baku → Setengah Jadi (Adonan) → Produk Jadi (Batch/pcs) → Menu Jual POS.
@@ -632,7 +632,7 @@ export function InventoryModule() {
         </div>
 
         {/* Table Content tailored per stage */}
-        <div className="overflow-x-auto">
+        <div key={activeTab} className="kl-dash-swap overflow-x-auto">
           {filteredProducts.length === 0 ? (
             <div className="px-6 py-14 text-center">
               <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--bg-muted)] text-[var(--text-muted)]">
@@ -697,10 +697,26 @@ export function InventoryModule() {
                       className="transition-colors hover:bg-[var(--bg-muted)]/45"
                     >
                       <td className="px-5 py-3.5">
-                        <p className="font-semibold text-[var(--text-primary)]">{p.name}</p>
-                        <p className="mt-0.5 text-[11px] text-[var(--text-muted)]">
-                          <span className="font-mono">{p.sku}</span> · {p.category} · {p.unit}
-                        </p>
+                        <div className="flex items-center gap-3">
+                          {activeTab === 'menu' && (
+                            <div className="h-10 w-10 shrink-0 overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-slate-900">
+                              <img
+                                src={getMenuImage(p.name, p.category)}
+                                alt={p.name}
+                                referrerPolicy="no-referrer"
+                                className="h-full w-full object-cover transition-transform duration-300 hover:scale-110"
+                              />
+                            </div>
+                          )}
+                          <div className="min-w-0">
+                            <p className="font-semibold text-[var(--text-primary)] truncate">
+                              {p.name}
+                            </p>
+                            <p className="mt-0.5 text-[11px] text-[var(--text-muted)]">
+                              <span className="font-mono">{p.sku}</span> · {p.category} · {p.unit}
+                            </p>
+                          </div>
+                        </div>
                       </td>
 
                       {activeTab !== 'raw' && (
