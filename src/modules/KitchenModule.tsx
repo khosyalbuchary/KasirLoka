@@ -34,6 +34,7 @@ export function KitchenModule({ onNavigate }: KitchenModuleProps) {
     nextStatus: KitchenStatus;
     actionLabel: string;
     accentText: string;
+    badgeBg: string;
     btnClass: string;
   }[] = [
     {
@@ -41,24 +42,28 @@ export function KitchenModule({ onNavigate }: KitchenModuleProps) {
       title: 'Pesanan Masuk',
       nextStatus: 'dimasak',
       actionLabel: 'Mulai Masak',
-      accentText: 'text-amber-700',
-      btnClass: 'bg-slate-900 text-white hover:bg-blue-600',
+      accentText: 'text-[var(--warning)]',
+      badgeBg: 'bg-[var(--warning-soft)] text-[var(--warning)]',
+      btnClass:
+        'bg-[var(--text-primary)] text-[var(--bg-surface)] hover:bg-[var(--accent)] hover:text-white',
     },
     {
       status: 'dimasak',
       title: 'Sedang Dimasak',
       nextStatus: 'siap',
       actionLabel: 'Tandai Siap Saji',
-      accentText: 'text-blue-700',
-      btnClass: 'bg-blue-600 text-white hover:bg-blue-700',
+      accentText: 'text-[var(--accent)]',
+      badgeBg: 'bg-[var(--accent-soft)] text-[var(--accent)]',
+      btnClass: 'bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)]',
     },
     {
       status: 'siap',
       title: 'Siap Saji / Pickup',
       nextStatus: 'selesai',
       actionLabel: 'Selesai Diantar',
-      accentText: 'text-emerald-700',
-      btnClass: 'bg-emerald-600 text-white hover:bg-emerald-700',
+      accentText: 'text-[var(--success)]',
+      badgeBg: 'bg-[var(--success-soft)] text-[var(--success)]',
+      btnClass: 'bg-[var(--success)] text-white hover:opacity-90',
     },
   ];
 
@@ -69,53 +74,61 @@ export function KitchenModule({ onNavigate }: KitchenModuleProps) {
     (t) => zoneFilter === 'Semua' || t.zone === zoneFilter
   );
 
-  const renderTicketCard = (
-    ticket: KitchenTicket,
-    col: (typeof columns)[number]
-  ) => (
+  const renderTicketCard = (ticket: KitchenTicket, col: (typeof columns)[number]) => (
     <div
       key={ticket.id}
-      className={`rounded-2xl border bg-white p-4 space-y-3 transition-all ${
-        ticket.priority === 'rush' ? 'border-rose-300 ring-1 ring-rose-500/15' : 'border-slate-200'
+      className={`fnb-card p-4 space-y-3.5 transition-all ${
+        ticket.priority === 'rush'
+          ? 'border-[var(--danger)]/50 ring-1 ring-[var(--danger)]/15'
+          : ''
       }`}
     >
-      <div className="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
-        <div>
+      <div className="flex items-start justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
+        <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <span className="text-sm font-bold text-slate-900">{ticket.tableLabel}</span>
-            <span className="text-[11px] font-medium text-slate-500">· {ticket.channel}</span>
+            <span className="font-display text-base font-bold text-[var(--text-primary)] truncate">
+              {ticket.tableLabel}
+            </span>
+            <span className="text-[11px] font-medium text-[var(--text-muted)]">
+              · {ticket.channel}
+            </span>
           </div>
-          <p className="mt-0.5 text-xs text-slate-500">
-            {ticket.customerName} · <span className="font-mono">{ticket.invoiceNo}</span>
+          <p className="mt-0.5 text-xs text-[var(--text-secondary)] truncate">
+            {ticket.customerName} ·{' '}
+            <span className="font-mono text-[11px] text-[var(--text-muted)]">
+              {ticket.invoiceNo}
+            </span>
           </p>
         </div>
         <button
           type="button"
           onClick={() => toggleKitchenPriority(ticket.id)}
-          className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold transition-colors ${
+          className={`fnb-press inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors ${
             ticket.priority === 'rush'
-              ? 'bg-rose-50 text-rose-700 border border-rose-200'
-              : 'border border-slate-200 text-slate-500 hover:bg-slate-50'
+              ? 'border border-[var(--danger)]/30 bg-[var(--danger-soft)] text-[var(--danger)]'
+              : 'border border-[var(--border-subtle)] bg-[var(--bg-muted)]/60 text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
           }`}
           title="Ubah prioritas pesanan"
         >
           <Flame className="h-3 w-3" />
-          {ticket.priority === 'rush' ? 'Prioritas' : 'Normal'}
+          <span>{ticket.priority === 'rush' ? 'Prioritas' : 'Normal'}</span>
         </button>
       </div>
 
       {/* Item List with Kitchen Notes */}
-      <div className="space-y-2">
+      <div className="space-y-2.5">
         {ticket.items.map((item, idx) => (
           <div key={idx} className="text-xs">
-            <div className="flex items-baseline gap-2">
-              <span className="font-mono text-sm font-bold text-blue-700 tabular-nums">
+            <div className="flex items-baseline gap-2.5">
+              <span className="font-mono text-sm font-bold text-[var(--accent)] tabular-nums">
                 {item.qty}×
               </span>
-              <span className="font-semibold text-slate-900">{item.name}</span>
+              <span className="font-semibold text-[var(--text-primary)] leading-snug">
+                {item.name}
+              </span>
             </div>
             {item.note && (
-              <p className="ml-6 mt-0.5 rounded-md bg-amber-50 px-2 py-1 text-[11px] font-medium text-amber-900">
+              <p className="ml-7 mt-1 rounded-lg border border-[var(--warning)]/20 bg-[var(--warning-soft)] px-2.5 py-1.5 text-[11px] font-medium text-[var(--warning)]">
                 Catatan: {item.note}
               </p>
             )}
@@ -123,15 +136,15 @@ export function KitchenModule({ onNavigate }: KitchenModuleProps) {
         ))}
       </div>
 
-      <div className="flex items-center justify-between pt-2 border-t border-slate-100">
-        <span className="inline-flex items-center gap-1 text-[11px] text-slate-400">
-          <Clock className="h-3 w-3" />
-          {formatDateTime(ticket.createdAt)}
+      <div className="flex items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-3">
+        <span className="inline-flex items-center gap-1.5 text-[11px] text-[var(--text-muted)] tabular-nums">
+          <Clock className="h-3.5 w-3.5" />
+          <span>{formatDateTime(ticket.createdAt)}</span>
         </span>
         <button
           type="button"
           onClick={() => advanceKitchenTicket(ticket.id, col.nextStatus)}
-          className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap ${col.btnClass}`}
+          className={`fnb-press rounded-xl px-3.5 py-2 text-xs font-semibold transition-all whitespace-nowrap ${col.btnClass}`}
         >
           {col.actionLabel}
         </button>
@@ -142,52 +155,59 @@ export function KitchenModule({ onNavigate }: KitchenModuleProps) {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-[var(--accent)]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
+            Kitchen Display & Floor · {activeBranch.name}
+          </p>
+          <h1 className="mt-1.5 font-display text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-primary)]">
             Layar Dapur (KDS) & Peta Meja
           </h1>
-          <p className="mt-0.5 text-sm text-slate-500">
-            Alur pesanan langsung dari kasir ke dapur secara real-time · {activeCount} antrean aktif ·{' '}
+          <p className="mt-0.5 text-xs text-[var(--text-secondary)] tabular-nums">
+            Alur pesanan real-time dari kasir ke dapur · {activeCount} antrean aktif ·{' '}
             {completedCount} selesai hari ini
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="inline-flex rounded-xl bg-[var(--bg-muted)] p-1">
             <button
               type="button"
               onClick={() => setViewMode('kds')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap ${
+              className={`fnb-press inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition-all whitespace-nowrap ${
                 viewMode === 'kds'
-                  ? 'bg-slate-900 text-white'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-sm'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
               }`}
             >
               <ChefHat className="h-3.5 w-3.5" />
-              Layar Dapur ({activeCount})
+              <span>Layar Dapur ({activeCount})</span>
             </button>
             <button
               type="button"
               onClick={() => setViewMode('tables')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap ${
+              className={`fnb-press inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition-all whitespace-nowrap ${
                 viewMode === 'tables'
-                  ? 'bg-slate-900 text-white'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-sm'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
               }`}
             >
               <LayoutGrid className="h-3.5 w-3.5" />
-              Peta Meja ({state.tables.filter((t) => t.status !== 'kosong').length}/{state.tables.length})
+              <span>
+                Peta Meja ({state.tables.filter((t) => t.status !== 'kosong').length}/
+                {state.tables.length})
+              </span>
             </button>
           </div>
 
           <button
             type="button"
             onClick={() => onNavigate('pos')}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-2.5 text-xs font-semibold text-white hover:bg-blue-700 whitespace-nowrap"
+            className="fnb-press inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent)] px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[var(--accent-hover)] whitespace-nowrap"
           >
             <ShoppingCart className="h-3.5 w-3.5" />
-            Order Baru
+            <span>Order Baru</span>
           </button>
         </div>
       </div>
@@ -200,19 +220,23 @@ export function KitchenModule({ onNavigate }: KitchenModuleProps) {
             return (
               <div
                 key={col.status}
-                className="flex flex-col rounded-2xl border border-slate-200 bg-slate-100/70 p-4 space-y-3"
+                className="flex flex-col rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-muted)]/60 p-4 space-y-3.5"
               >
                 <div className="flex items-center justify-between px-1">
-                  <h2 className={`text-sm font-bold ${col.accentText}`}>{col.title}</h2>
-                  <span className="font-mono text-xs font-bold text-slate-600 tabular-nums">
+                  <h2 className={`font-display text-base font-bold ${col.accentText}`}>
+                    {col.title}
+                  </h2>
+                  <span
+                    className={`inline-flex items-center rounded-full px-2.5 py-0.5 font-mono text-[11px] font-bold tabular-nums ${col.badgeBg}`}
+                  >
                     {list.length} tiket
                   </span>
                 </div>
 
                 {list.length === 0 ? (
-                  <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white/70 px-4 py-12 text-center">
-                    <CheckCircle2 className="h-6 w-6 text-slate-300" />
-                    <p className="mt-2 text-xs font-medium text-slate-500">
+                  <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)]/60 px-4 py-12 text-center">
+                    <CheckCircle2 className="h-6 w-6 text-[var(--text-muted)]/60" />
+                    <p className="mt-2.5 text-xs font-medium text-[var(--text-secondary)]">
                       Tidak ada pesanan di tahap ini
                     </p>
                   </div>
@@ -229,30 +253,33 @@ export function KitchenModule({ onNavigate }: KitchenModuleProps) {
         /* MODE 2: DINE-IN TABLE FLOOR BOARD */
         <div className="space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2 text-xs">
+            <div className="inline-flex flex-wrap items-center gap-1 rounded-xl bg-[var(--bg-muted)] p-1 text-xs">
               {(['Semua', 'Indoor', 'Outdoor', 'Bar'] as const).map((z) => (
                 <button
                   key={z}
                   type="button"
                   onClick={() => setZoneFilter(z)}
-                  className={`rounded-lg px-3.5 py-2 font-medium transition-colors ${
+                  className={`fnb-press rounded-lg px-3.5 py-2 font-semibold transition-all ${
                     zoneFilter === z
-                      ? 'bg-blue-600 text-white'
-                      : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                      ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-sm'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                   }`}
                 >
                   Area {z}
                 </button>
               ))}
             </div>
-            <div className="flex items-center gap-4 text-xs text-slate-500">
-              <span>Tersedia: {state.tables.filter((t) => t.status === 'kosong').length}</span>
-              <span>·</span>
-              <span className="font-medium text-blue-700">
+            <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--text-secondary)] tabular-nums">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-2 w-2 rounded-full bg-[var(--success)]" />
+                Tersedia: {state.tables.filter((t) => t.status === 'kosong').length}
+              </span>
+              <span className="inline-flex items-center gap-1.5 font-medium text-[var(--accent)]">
+                <span className="h-2 w-2 rounded-full bg-[var(--accent)]" />
                 Terisi: {state.tables.filter((t) => t.status === 'terisi').length}
               </span>
-              <span>·</span>
-              <span className="font-medium text-amber-600">
+              <span className="inline-flex items-center gap-1.5 font-medium text-[var(--warning)]">
+                <span className="h-2 w-2 rounded-full bg-[var(--warning)]" />
                 Menunggu Bayar: {state.tables.filter((t) => t.status === 'menunggu_bayar').length}
               </span>
             </div>
@@ -260,21 +287,24 @@ export function KitchenModule({ onNavigate }: KitchenModuleProps) {
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {filteredTables.map((table) => {
-              const statusMeta: Record<TableStatus, { label: string; border: string; text: string }> = {
+              const statusMeta: Record<
+                TableStatus,
+                { label: string; border: string; badge: string }
+              > = {
                 kosong: {
                   label: 'Kosong · Siap Pakai',
-                  border: 'border-slate-200 bg-white',
-                  text: 'text-emerald-700',
+                  border: 'border-[var(--border-subtle)]',
+                  badge: 'bg-[var(--success-soft)] text-[var(--success)]',
                 },
                 terisi: {
                   label: 'Sedang Terisi',
-                  border: 'border-blue-300 bg-blue-50/40',
-                  text: 'text-blue-700',
+                  border: 'border-[var(--accent)]/45 ring-1 ring-[var(--accent)]/10',
+                  badge: 'bg-[var(--accent-soft)] text-[var(--accent)]',
                 },
                 menunggu_bayar: {
                   label: 'Menunggu Pembayaran',
-                  border: 'border-amber-300 bg-amber-50/50',
-                  text: 'text-amber-700',
+                  border: 'border-[var(--warning)]/45 ring-1 ring-[var(--warning)]/10',
+                  badge: 'bg-[var(--warning-soft)] text-[var(--warning)]',
                 },
               };
               const meta = statusMeta[table.status];
@@ -282,23 +312,31 @@ export function KitchenModule({ onNavigate }: KitchenModuleProps) {
               return (
                 <div
                   key={table.id}
-                  className={`flex flex-col justify-between rounded-2xl border p-5 space-y-4 ${meta.border}`}
+                  className={`fnb-card flex flex-col justify-between p-5 space-y-4 ${meta.border}`}
                 >
                   <div>
                     <div className="flex items-center justify-between">
-                      <span className="text-base font-bold text-slate-900">{table.number}</span>
-                      <span className="inline-flex items-center gap-1 text-xs text-slate-500">
+                      <span className="font-display text-lg font-bold text-[var(--text-primary)]">
+                        {table.number}
+                      </span>
+                      <span className="inline-flex items-center gap-1 text-xs text-[var(--text-secondary)] tabular-nums">
                         <Users className="h-3.5 w-3.5" />
                         {table.capacity} kursi
                       </span>
                     </div>
-                    <p className="mt-0.5 text-xs text-slate-500">Area {table.zone}</p>
-                    <p className={`mt-2 text-xs font-semibold ${meta.text}`}>{meta.label}</p>
+                    <p className="mt-0.5 text-xs text-[var(--text-muted)]">Area {table.zone}</p>
+                    <span
+                      className={`mt-3 inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${meta.badge}`}
+                    >
+                      {meta.label}
+                    </span>
 
                     {table.guestName && (
-                      <div className="mt-3 rounded-xl border border-slate-200/80 bg-white p-2.5 text-xs">
-                        <p className="font-semibold text-slate-900">{table.guestName}</p>
-                        <p className="text-[11px] text-slate-500">
+                      <div className="mt-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-muted)]/55 p-3 text-xs">
+                        <p className="font-semibold text-[var(--text-primary)]">
+                          {table.guestName}
+                        </p>
+                        <p className="mt-0.5 text-[11px] text-[var(--text-secondary)] tabular-nums">
                           Sejak {table.occupiedSince}
                           {table.activeInvoice ? ` · ${table.activeInvoice}` : ''}
                         </p>
@@ -306,23 +344,23 @@ export function KitchenModule({ onNavigate }: KitchenModuleProps) {
                     )}
                   </div>
 
-                  <div className="flex flex-wrap gap-1.5 pt-2 border-t border-slate-200/60 text-xs">
+                  <div className="flex flex-wrap gap-2 border-t border-[var(--border-subtle)] pt-3 text-xs">
                     {table.status === 'kosong' ? (
                       <>
                         <button
                           type="button"
                           onClick={() => updateTableStatus(table.id, 'terisi', 'Tamu Dine-in')}
-                          className="flex-1 rounded-lg border border-slate-200 bg-white px-3 py-2 font-medium text-slate-700 hover:bg-slate-50"
+                          className="fnb-press flex-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 font-semibold text-[var(--text-primary)] hover:border-[var(--border-strong)]"
                         >
                           Tandai Terisi
                         </button>
                         <button
                           type="button"
                           onClick={() => onNavigate('pos')}
-                          className="flex-1 inline-flex items-center justify-center gap-1 rounded-lg bg-blue-600 px-3 py-2 font-semibold text-white hover:bg-blue-700"
+                          className="fnb-press flex-1 inline-flex items-center justify-center gap-1 rounded-xl bg-[var(--accent)] px-3 py-2 font-semibold text-white hover:bg-[var(--accent-hover)]"
                         >
                           <Utensils className="h-3 w-3" />
-                          Order
+                          <span>Order</span>
                         </button>
                       </>
                     ) : (
@@ -331,7 +369,7 @@ export function KitchenModule({ onNavigate }: KitchenModuleProps) {
                           <button
                             type="button"
                             onClick={() => updateTableStatus(table.id, 'menunggu_bayar')}
-                            className="flex-1 rounded-lg border border-amber-300 bg-white px-2.5 py-2 font-medium text-amber-700 hover:bg-amber-50"
+                            className="fnb-press flex-1 rounded-xl border border-[var(--warning)]/40 bg-[var(--warning-soft)] px-2.5 py-2 font-semibold text-[var(--warning)] hover:opacity-90"
                           >
                             Minta Bill
                           </button>
@@ -339,7 +377,7 @@ export function KitchenModule({ onNavigate }: KitchenModuleProps) {
                         <button
                           type="button"
                           onClick={() => updateTableStatus(table.id, 'kosong')}
-                          className="flex-1 rounded-lg bg-slate-900 px-2.5 py-2 font-semibold text-white hover:bg-slate-800"
+                          className="fnb-press flex-1 rounded-xl bg-[var(--text-primary)] px-2.5 py-2 font-semibold text-[var(--bg-surface)] hover:opacity-90"
                         >
                           Kosongkan
                         </button>

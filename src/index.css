@@ -47,3 +47,105 @@
     background: #ffffff !important;
   }
 }
+@keyframes klSidebarAuraA {
+  0%, 100% { transform: translate3d(-10%, -8%, 0) scale(1); opacity: 0.55; }
+  50% { transform: translate3d(18%, 14%, 0) scale(1.18); opacity: 0.9; }
+}
+
+@keyframes klSidebarAuraB {
+  0%, 100% { transform: translate3d(12%, 10%, 0) scale(1.05); opacity: 0.45; }
+  50% { transform: translate3d(-16%, -12%, 0) scale(0.92); opacity: 0.8; }
+}
+
+@keyframes klSidebarSweep {
+  0% { transform: translateY(-120%); }
+  100% { transform: translateY(240%); }
+}
+
+@keyframes klNavPulseRing {
+  0% { transform: scale(0.92); opacity: 0.65; }
+  100% { transform: scale(1.06); opacity: 0; }
+}
+
+.kl-sb-aura-a {
+  animation: klSidebarAuraA 11s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.kl-sb-aura-b {
+  animation: klSidebarAuraB 14s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.kl-sb-sweep {
+  animation: klSidebarSweep 8.5s linear infinite;
+  will-change: transform;
+}
+
+.kl-nav-ring {
+  animation: klNavPulseRing 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.kl-sidebar-reduced .kl-sb-aura-a,
+.kl-sidebar-reduced .kl-sb-aura-b,
+.kl-sidebar-reduced .kl-sb-sweep {
+  animation: none !important;
+}
+@keyframes klSidebarBeamSpin {
+  0% { transform: rotate(0deg) scale(1.15); }
+  100% { transform: rotate(360deg) scale(1.15); }
+}
+
+@keyframes klSidebarRayDrift {
+  0%, 100% { transform: translate3d(-18%, -12%, 0) rotate(-14deg); opacity: 0.25; }
+  50% { transform: translate3d(22%, 14%, 0) rotate(-14deg); opacity: 0.65; }
+}
+
+@keyframes klSidebarSparkFloat {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(0.8); opacity: 0.25; }
+  50% { transform: translate3d(6px, -18px, 0) scale(1.35); opacity: 0.95; }
+}
+
+@keyframes klNavLightSweep {
+  0%, 76% { transform: translateX(-160%) skewX(-18deg); opacity: 0; }
+  84% { opacity: 0.55; }
+  100% { transform: translateX(260%) skewX(-18deg); opacity: 0; }
+}
+
+@keyframes klNavEntrance {
+  from { opacity: 0; transform: translateX(-10px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes klBeaconPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(125, 211, 252, 0.55); }
+  50% { box-shadow: 0 0 0 6px rgba(125, 211, 252, 0); }
+}
+
+.kl-sb-beam {
+  animation: klSidebarBeamSpin 22s linear infinite;
+  will-change: transform;
+}
+
+.kl-sb-ray {
+  animation: klSidebarRayDrift 9s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.kl-sb-spark {
+  animation: klSidebarSparkFloat 5.5s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.kl-nav-enter {
+  animation: klNavEntrance 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.kl-nav-sweep {
+  animation: klNavLightSweep 6.8s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.kl-beacon {
+  animation: klBeaconPulse 2.4s ease-in-out infinite;
+}

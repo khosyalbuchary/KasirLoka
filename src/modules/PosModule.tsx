@@ -168,54 +168,64 @@ export function PosModule() {
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
       {/* Left: Menu Catalog */}
       <div className="lg:col-span-7 xl:col-span-8 space-y-5">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3.5 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-              Aplikasi Kasir (POS)
+            <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-[var(--accent)]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
+              Point of Sale · {activeBranch.name}
+            </p>
+            <h1 className="mt-1.5 font-display text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-primary)]">
+              Aplikasi Kasir
             </h1>
-            <p className="mt-0.5 text-sm text-slate-500">
-              {activeBranch.name} · Transaksi otomatis tercatat ke stok, rekap penjualan, & cashflow
+            <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+              Transaksi otomatis terhubung ke stok dapur, rekap penjualan, & cashflow
             </p>
           </div>
           <div className="relative w-full sm:w-72">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Cari menu atau SKU..."
-              className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+              className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] py-2.5 pl-10 pr-3.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors focus:border-[var(--accent)] focus:outline-none"
             />
           </div>
         </div>
 
         {/* Category Segmented Bar */}
-        <div className="flex flex-wrap items-center gap-2">
-          {categories.map((cat) => {
-            const active = selectedCategory === cat;
-            return (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setSelectedCategory(cat)}
-                className={`whitespace-nowrap rounded-lg px-3.5 py-2 text-xs font-medium transition-colors ${
-                  active
-                    ? 'bg-blue-600 text-white'
-                    : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                }`}
-              >
-                {cat}
-              </button>
-            );
-          })}
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+          <div className="inline-flex items-center gap-1 rounded-xl bg-[var(--bg-muted)] p-1">
+            {categories.map((cat) => {
+              const active = selectedCategory === cat;
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setSelectedCategory(cat)}
+                  className={`fnb-press whitespace-nowrap rounded-lg px-3.5 py-2 text-xs font-semibold transition-all ${
+                    active
+                      ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-sm'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  {cat}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {/* Menu Grid */}
         {filteredProducts.length === 0 ? (
-          <div className="rounded-2xl border border-slate-200 bg-white px-6 py-12 text-center">
-            <UtensilsCrossed className="mx-auto h-8 w-8 text-slate-300" />
-            <p className="mt-3 text-sm font-medium text-slate-700">Menu tidak ditemukan</p>
-            <p className="mt-1 text-xs text-slate-500">
+          <div className="fnb-card px-6 py-14 text-center">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--bg-muted)] text-[var(--text-muted)]">
+              <UtensilsCrossed className="h-6 w-6" />
+            </div>
+            <p className="mt-3.5 text-sm font-semibold text-[var(--text-primary)]">
+              Menu tidak ditemukan
+            </p>
+            <p className="mt-1 text-xs text-[var(--text-secondary)]">
               Ubah kata kunci pencarian atau tambah produk jadi di menu Manajemen Stok.
             </p>
           </div>
@@ -237,46 +247,56 @@ export function PosModule() {
                   type="button"
                   disabled={outOfStock}
                   onClick={() => addToCart(product)}
-                  className={`group flex flex-col justify-between rounded-2xl border p-4 text-left transition-all ${
+                  className={`fnb-card fnb-press group flex flex-col justify-between p-4 text-left ${
                     outOfStock
-                      ? 'cursor-not-allowed border-slate-200 bg-slate-50 opacity-60'
+                      ? 'cursor-not-allowed opacity-55 hover:transform-none'
                       : inCart
-                      ? 'border-emerald-500 bg-emerald-50/40 ring-1 ring-emerald-500/20'
-                      : 'border-slate-200 bg-white hover:border-emerald-400 hover:bg-slate-50/60'
+                      ? 'border-[var(--accent)] ring-1 ring-[var(--accent)]/25'
+                      : ''
                   }`}
                 >
                   <div>
                     <div className="flex items-start justify-between gap-2">
-                      <span className="font-mono text-[11px] text-slate-400">
+                      <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
                         {product.sku} · {product.category}
                       </span>
                       {inCart && (
-                        <span className="font-mono text-xs font-semibold text-emerald-700 tabular-nums">
+                        <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--accent)] px-1.5 font-mono text-[11px] font-bold text-white tabular-nums">
                           {inCart.qty}x
                         </span>
                       )}
                     </div>
-                    <h3 className="mt-1.5 text-sm font-semibold text-slate-900 group-hover:text-emerald-700">
+                    <h3 className="mt-2 font-display text-base font-semibold text-[var(--text-primary)] leading-snug group-hover:text-[var(--accent)] transition-colors">
                       {product.name}
                     </h3>
                   </div>
 
-                  <div className="mt-4 flex items-end justify-between border-t border-slate-100 pt-3">
+                  <div className="mt-4 flex items-end justify-between border-t border-[var(--border-subtle)] pt-3">
                     <div>
-                      <p className="text-base font-bold text-slate-900 tabular-nums">
+                      <p className="font-mono text-base font-bold text-[var(--text-primary)] tabular-nums">
                         {formatIDR(product.price)}
                       </p>
-                      <p className="mt-0.5 text-[11px] text-slate-500 tabular-nums">
+                      <p className="mt-0.5 text-[11px] text-[var(--text-muted)] tabular-nums">
                         Margin {marginPct}%
                       </p>
                     </div>
-                    <div className="text-right text-xs tabular-nums">
+                    <div className="text-right tabular-nums">
                       {outOfStock ? (
-                        <span className="font-medium text-rose-600">Bahan Habis</span>
+                        <span className="inline-flex items-center rounded-full bg-[var(--danger-soft)] px-2.5 py-0.5 text-[10px] font-semibold text-[var(--danger)]">
+                          Habis
+                        </span>
                       ) : avail === null ? (
-                        <span className="text-slate-500">Made to order</span>
+                        <span className="inline-flex items-center rounded-full bg-[var(--bg-muted)] px-2.5 py-0.5 text-[10px] font-medium text-[var(--text-secondary)]">
+                          Made to order
+                        </span>
                       ) : (
-                        <span className={lowStock ? 'font-medium text-amber-600' : 'text-slate-500'}>
+                        <span
+                          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${
+                            lowStock
+                              ? 'bg-[var(--warning-soft)] text-[var(--warning)]'
+                              : 'bg-[var(--success-soft)] text-[var(--success)]'
+                          }`}
+                        >
                           Siap {avail} {product.unit}
                         </span>
                       )}
@@ -290,18 +310,27 @@ export function PosModule() {
       </div>
 
       {/* Right: Order Cart & Checkout */}
-      <div className="lg:col-span-5 xl:col-span-4 lg:sticky lg:top-20">
-        <div className="rounded-2xl border border-slate-200 bg-white">
-          <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
-            <div className="flex items-center gap-2">
-              <ShoppingBag className="h-4 w-4 text-emerald-600" />
-              <h2 className="text-sm font-semibold text-slate-900">Keranjang Pesanan</h2>
+      <div className="lg:col-span-5 xl:col-span-4 lg:sticky lg:top-24">
+        <div className="fnb-card overflow-hidden">
+          <div className="flex items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-muted)]/45 px-5 py-4">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]">
+                <ShoppingBag className="h-4 w-4" />
+              </div>
+              <div>
+                <h2 className="font-display text-sm font-bold text-[var(--text-primary)]">
+                  Keranjang Pesanan
+                </h2>
+                <p className="text-[11px] text-[var(--text-muted)] tabular-nums">
+                  {cart.reduce((s, i) => s + i.qty, 0)} item dipilih
+                </p>
+              </div>
             </div>
             {cart.length > 0 && (
               <button
                 type="button"
                 onClick={() => setCart([])}
-                className="text-xs font-medium text-rose-600 hover:text-rose-700"
+                className="text-xs font-semibold text-[var(--danger)] hover:underline"
               >
                 Kosongkan
               </button>
@@ -312,13 +341,13 @@ export function PosModule() {
             {/* Channel & Customer */}
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
               <div>
-                <label className="block text-xs font-medium text-slate-600 mb-1">
+                <label className="mb-1.5 block text-[11px] font-semibold text-[var(--text-secondary)]">
                   Channel Penjualan
                 </label>
                 <select
                   value={channel}
                   onChange={(e) => setChannel(e.target.value as SalesChannel)}
-                  className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-800 focus:border-emerald-500 focus:outline-none"
+                  className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
                 >
                   {CHANNELS.map((c) => (
                     <option key={c.value} value={c.value}>
@@ -328,20 +357,21 @@ export function PosModule() {
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-600 mb-1">
+                <label className="mb-1.5 block text-[11px] font-semibold text-[var(--text-secondary)]">
                   Pelanggan / Member
                 </label>
                 <select
                   value={selectedCustomerId}
                   onChange={(e) => setSelectedCustomerId(e.target.value)}
-                  className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-800 focus:border-emerald-500 focus:outline-none"
+                  className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
                 >
                   <option value="">Tamu / Walk-in</option>
                   {state.customers.map((c) => {
                     const tier = getCustomerTier(c.totalSpent);
                     return (
                       <option key={c.id} value={c.id}>
-                        {c.name} ({tier.tier} {tier.discountPercent > 0 ? `-${tier.discountPercent}%` : ''})
+                        {c.name} ({tier.tier}{' '}
+                        {tier.discountPercent > 0 ? `-${tier.discountPercent}%` : ''})
                       </option>
                     );
                   })}
@@ -351,13 +381,13 @@ export function PosModule() {
 
             {channel === 'Offline' && (
               <div>
-                <label className="block text-xs font-medium text-slate-600 mb-1">
+                <label className="mb-1.5 block text-[11px] font-semibold text-[var(--text-secondary)]">
                   Tipe Pesanan / Meja (Kirim ke Layar Dapur)
                 </label>
                 <select
                   value={tableLabel}
                   onChange={(e) => setTableLabel(e.target.value)}
-                  className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-800 focus:border-blue-500 focus:outline-none"
+                  className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
                 >
                   <option value="Takeaway">Takeaway / Bawa Pulang</option>
                   {state.tables.map((t) => (
@@ -371,34 +401,34 @@ export function PosModule() {
 
             {!selectedCustomerId && (
               <div className="relative">
-                <User className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+                <User className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-muted)]" />
                 <input
                   type="text"
                   value={walkInName}
                   onChange={(e) => setWalkInName(e.target.value)}
-                  placeholder="Nama pelanggan opsional (contoh: Meja 4 / Kak Budi)"
-                  className="w-full rounded-lg border border-slate-200 bg-slate-50/70 py-2 pl-8 pr-3 text-xs text-slate-800 placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none"
+                  placeholder="Nama pelanggan opsional (cth: Meja 4 / Kak Budi)"
+                  className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-muted)]/55 py-2 pl-9 pr-3 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:bg-[var(--bg-surface)] focus:outline-none"
                 />
               </div>
             )}
 
             {/* Cart Items List */}
-            <div className="max-h-60 overflow-y-auto divide-y divide-slate-100 border-y border-slate-100 py-1">
+            <div className="max-h-60 overflow-y-auto divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)] py-1">
               {cart.length === 0 ? (
-                <div className="py-8 text-center text-xs text-slate-400">
+                <div className="py-9 text-center text-xs text-[var(--text-muted)]">
                   Klik menu di sebelah kiri untuk menambahkan ke pesanan.
                 </div>
               ) : (
                 cart.map((item) => (
-                  <div key={item.product.id} className="py-2.5 space-y-1.5">
+                  <div key={item.product.id} className="py-3 space-y-2">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <p className="truncate text-xs font-semibold text-slate-900">
+                        <p className="truncate text-xs font-semibold text-[var(--text-primary)]">
                           {item.product.name}
                         </p>
-                        <p className="text-[11px] text-slate-500 tabular-nums">
+                        <p className="mt-0.5 text-[11px] text-[var(--text-secondary)] tabular-nums">
                           {formatIDR(item.product.price)} × {item.qty} ={' '}
-                          <span className="font-medium text-slate-700">
+                          <span className="font-mono font-semibold text-[var(--text-primary)]">
                             {formatIDR(item.product.price * item.qty)}
                           </span>
                         </p>
@@ -407,22 +437,22 @@ export function PosModule() {
                         <button
                           type="button"
                           onClick={() => updateQty(item.product.id, -1)}
-                          className="flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100"
+                          className="fnb-press flex h-7 w-7 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
                           aria-label="Kurangi jumlah"
                         >
                           {item.qty === 1 ? (
-                            <Trash2 className="h-3.5 w-3.5 text-rose-500" />
+                            <Trash2 className="h-3.5 w-3.5 text-[var(--danger)]" />
                           ) : (
                             <Minus className="h-3.5 w-3.5" />
                           )}
                         </button>
-                        <span className="w-6 text-center font-mono text-xs font-semibold text-slate-900 tabular-nums">
+                        <span className="w-6 text-center font-mono text-xs font-bold text-[var(--text-primary)] tabular-nums">
                           {item.qty}
                         </span>
                         <button
                           type="button"
                           onClick={() => updateQty(item.product.id, 1)}
-                          className="flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100"
+                          className="fnb-press flex h-7 w-7 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
                           aria-label="Tambah jumlah"
                         >
                           <Plus className="h-3.5 w-3.5" />
@@ -434,7 +464,7 @@ export function PosModule() {
                       value={item.note}
                       onChange={(e) => updateItemNote(item.product.id, e.target.value)}
                       placeholder="Catatan dapur (cth: tidak pedas, tanpa bawang)"
-                      className="w-full rounded-md border border-slate-100 bg-slate-50 px-2.5 py-1 text-[11px] text-slate-700 placeholder:text-slate-400 focus:border-emerald-400 focus:bg-white focus:outline-none"
+                      className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-muted)]/50 px-2.5 py-1.5 text-[11px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:bg-[var(--bg-surface)] focus:outline-none"
                     />
                   </div>
                 ))
@@ -443,7 +473,7 @@ export function PosModule() {
 
             {/* Payment Method */}
             <div>
-              <label className="block text-xs font-medium text-slate-600 mb-1.5">
+              <label className="mb-1.5 block text-[11px] font-semibold text-[var(--text-secondary)]">
                 Metode Pembayaran
               </label>
               <div className="grid grid-cols-5 gap-1.5">
@@ -452,10 +482,10 @@ export function PosModule() {
                     key={pm}
                     type="button"
                     onClick={() => setPaymentMethod(pm)}
-                    className={`rounded-lg py-2 text-[11px] font-medium transition-colors whitespace-nowrap ${
+                    className={`fnb-press rounded-xl py-2 text-[11px] font-semibold transition-all whitespace-nowrap ${
                       paymentMethod === pm
-                        ? 'bg-slate-900 text-white'
-                        : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-100'
+                        ? 'bg-[var(--text-primary)] text-[var(--bg-surface)] shadow-sm'
+                        : 'border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
                     }`}
                   >
                     {pm}
@@ -467,7 +497,7 @@ export function PosModule() {
             {/* Discount & Tempo Toggle */}
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-slate-600 mb-1">
+                <label className="mb-1.5 block text-[11px] font-semibold text-[var(--text-secondary)]">
                   Diskon Manual (Rp)
                 </label>
                 <input
@@ -477,16 +507,16 @@ export function PosModule() {
                   value={manualDiscount || ''}
                   onChange={(e) => setManualDiscount(Math.max(0, Number(e.target.value) || 0))}
                   placeholder="0"
-                  className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs font-mono tabular-nums focus:border-emerald-500 focus:outline-none"
+                  className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 font-mono text-xs text-[var(--text-primary)] tabular-nums focus:border-[var(--accent)] focus:outline-none"
                 />
               </div>
               <div className="flex flex-col justify-end">
-                <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50">
+                <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-muted)]/40 px-3 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)]">
                   <input
                     type="checkbox"
                     checked={isCredit}
                     onChange={(e) => setIsCredit(e.target.checked)}
-                    className="h-3.5 w-3.5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+                    className="h-3.5 w-3.5 rounded border-[var(--border-strong)] accent-[var(--accent)]"
                   />
                   <span>Catat Piutang</span>
                 </label>
@@ -495,10 +525,10 @@ export function PosModule() {
 
             {/* Cash Calculator when Tunai */}
             {paymentMethod === 'Tunai' && !isCredit && grandTotal > 0 && (
-              <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-2">
+              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-muted)]/55 p-3.5 space-y-2.5">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-medium text-slate-600">Uang Diterima</span>
-                  <span className="font-mono font-semibold text-emerald-700 tabular-nums">
+                  <span className="font-medium text-[var(--text-secondary)]">Uang Diterima</span>
+                  <span className="font-mono font-bold text-[var(--success)] tabular-nums">
                     Kembali: {formatIDR(changeAmount)}
                   </span>
                 </div>
@@ -509,7 +539,7 @@ export function PosModule() {
                   value={cashReceived || ''}
                   onChange={(e) => setCashReceived(Math.max(0, Number(e.target.value) || 0))}
                   placeholder={String(grandTotal)}
-                  className="w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-mono tabular-nums focus:border-emerald-500 focus:outline-none"
+                  className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 font-mono text-xs text-[var(--text-primary)] tabular-nums focus:border-[var(--accent)] focus:outline-none"
                 />
                 <div className="flex flex-wrap gap-1.5">
                   {[grandTotal, 50000, 100000, 200000].map((amt, idx) => (
@@ -517,7 +547,7 @@ export function PosModule() {
                       key={`${amt}-${idx}`}
                       type="button"
                       onClick={() => setCashReceived(amt)}
-                      className="rounded-md border border-slate-200 bg-white px-2 py-1 text-[11px] font-medium text-slate-700 hover:border-emerald-400 hover:text-emerald-700 tabular-nums"
+                      className="fnb-press rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 text-[11px] font-medium text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)] tabular-nums"
                     >
                       {idx === 0 ? 'Uang Pas' : formatIDR(amt)}
                     </button>
@@ -527,13 +557,13 @@ export function PosModule() {
             )}
 
             {/* Totals Summary */}
-            <div className="space-y-1.5 border-t border-slate-200 pt-3 text-xs">
-              <div className="flex justify-between text-slate-500">
+            <div className="space-y-1.5 border-t border-[var(--border-subtle)] pt-3.5 text-xs">
+              <div className="flex justify-between text-[var(--text-secondary)]">
                 <span>Subtotal ({cart.reduce((s, i) => s + i.qty, 0)} item)</span>
                 <span className="font-mono tabular-nums">{formatIDR(subtotal)}</span>
               </div>
               {memberDiscount > 0 && customerTierInfo && (
-                <div className="flex justify-between text-emerald-700">
+                <div className="flex justify-between text-[var(--success)]">
                   <span>
                     Diskon Member {customerTierInfo.tier} ({customerTierInfo.discountPercent}%)
                   </span>
@@ -541,20 +571,20 @@ export function PosModule() {
                 </div>
               )}
               {manualDiscount > 0 && (
-                <div className="flex justify-between text-emerald-700">
+                <div className="flex justify-between text-[var(--success)]">
                   <span>Diskon Promo / Manual</span>
                   <span className="font-mono tabular-nums">-{formatIDR(manualDiscount)}</span>
                 </div>
               )}
               {channelFee > 0 && (
-                <div className="flex justify-between text-slate-400">
+                <div className="flex justify-between text-[var(--text-muted)]">
                   <span>Est. Potongan Fee {channel} / QRIS</span>
                   <span className="font-mono tabular-nums">{formatIDR(channelFee)}</span>
                 </div>
               )}
-              <div className="flex items-baseline justify-between pt-1.5 text-slate-900">
+              <div className="flex items-baseline justify-between pt-2 text-[var(--text-primary)]">
                 <span className="text-sm font-semibold">Total Bayar</span>
-                <span className="text-xl font-bold font-mono tabular-nums">
+                <span className="font-mono text-2xl font-bold tabular-nums">
                   {formatIDR(grandTotal)}
                 </span>
               </div>
@@ -564,9 +594,11 @@ export function PosModule() {
               type="button"
               disabled={cart.length === 0}
               onClick={handleCheckout}
-              className="w-full rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400"
+              className="fnb-press w-full rounded-xl bg-[var(--accent)] px-4 py-3.5 text-sm font-semibold text-white shadow-sm hover:bg-[var(--accent-hover)] disabled:cursor-not-allowed disabled:bg-[var(--bg-muted)] disabled:text-[var(--text-muted)] disabled:shadow-none disabled:hover:transform-none"
             >
-              {isCredit ? 'Simpan sebagai Piutang' : `Proses Bayar & Kirim Dapur · ${formatIDR(grandTotal)}`}
+              {isCredit
+                ? 'Simpan sebagai Piutang'
+                : `Proses Bayar & Kirim Dapur · ${formatIDR(grandTotal)}`}
             </button>
           </div>
         </div>
@@ -582,33 +614,37 @@ export function PosModule() {
       >
         {receiptSale && (
           <div className="space-y-4">
-            <div className="flex items-center gap-2.5 rounded-xl bg-emerald-50 px-4 py-3 text-emerald-800">
-              <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600" />
+            <div className="flex items-center gap-3 rounded-xl border border-[var(--success)]/25 bg-[var(--success-soft)] px-4 py-3 text-[var(--success)]">
+              <CheckCircle2 className="h-5 w-5 shrink-0" />
               <div className="text-xs">
                 <p className="font-semibold">
                   {receiptSale.invoiceNo} · {receiptSale.status}
                 </p>
-                <p className="text-emerald-700">
+                <p className="opacity-90">
                   {formatDateTime(receiptSale.date)} · Kasir: {receiptSale.cashier}
                 </p>
               </div>
             </div>
 
             {/* Thermal Receipt Simulation */}
-            <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50/70 p-4 font-mono text-xs text-slate-800 space-y-2.5">
-              <div className="text-center border-b border-dashed border-slate-300 pb-2.5">
-                <p className="text-sm font-bold text-slate-900">{activeBranch.name}</p>
-                <p className="text-[11px] text-slate-500">{activeBranch.address}</p>
-                <p className="mt-1 text-[11px] text-slate-600">
+            <div className="rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-muted)]/60 p-4 font-mono text-xs text-[var(--text-primary)] space-y-2.5">
+              <div className="border-b border-dashed border-[var(--border-strong)] pb-2.5 text-center">
+                <p className="font-display text-base font-bold text-[var(--text-primary)]">
+                  {activeBranch.name}
+                </p>
+                <p className="text-[11px] text-[var(--text-secondary)]">{activeBranch.address}</p>
+                <p className="mt-1 text-[11px] text-[var(--text-muted)]">
                   {receiptSale.invoiceNo} · {receiptSale.channel}
                 </p>
               </div>
-              <div className="space-y-1.5 border-b border-dashed border-slate-300 pb-2.5">
+              <div className="space-y-2 border-b border-dashed border-[var(--border-strong)] pb-2.5">
                 {receiptSale.items.map((item, idx) => (
                   <div key={idx} className="flex justify-between gap-2 tabular-nums">
                     <div>
-                      <p className="font-medium text-slate-900">{item.productName}</p>
-                      <p className="text-[11px] text-slate-500">
+                      <p className="font-semibold text-[var(--text-primary)]">
+                        {item.productName}
+                      </p>
+                      <p className="text-[11px] text-[var(--text-secondary)]">
                         {item.qty} × {formatIDR(item.unitPrice)}
                         {item.note ? ` (${item.note})` : ''}
                       </p>
@@ -620,40 +656,40 @@ export function PosModule() {
                 ))}
               </div>
               <div className="space-y-1 tabular-nums">
-                <div className="flex justify-between text-slate-600">
+                <div className="flex justify-between text-[var(--text-secondary)]">
                   <span>Subtotal</span>
                   <span>{formatIDR(receiptSale.subtotal)}</span>
                 </div>
                 {receiptSale.discount > 0 && (
-                  <div className="flex justify-between text-emerald-700">
+                  <div className="flex justify-between text-[var(--success)]">
                     <span>Diskon</span>
                     <span>-{formatIDR(receiptSale.discount)}</span>
                   </div>
                 )}
-                <div className="flex justify-between text-sm font-bold text-slate-900 pt-1">
+                <div className="flex justify-between pt-1.5 text-sm font-bold text-[var(--text-primary)]">
                   <span>TOTAL</span>
                   <span>{formatIDR(receiptSale.total)}</span>
                 </div>
-                <div className="flex justify-between text-[11px] text-slate-500">
+                <div className="flex justify-between text-[11px] text-[var(--text-muted)]">
                   <span>Metode ({receiptSale.paymentMethod})</span>
                   <span>{receiptSale.status}</span>
                 </div>
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-1">
+            <div className="flex items-center justify-end gap-2.5 pt-1">
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                className="fnb-press inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--border-strong)]"
               >
                 <Printer className="h-3.5 w-3.5" />
-                Cetak Struk
+                <span>Cetak Struk</span>
               </button>
               <button
                 type="button"
                 onClick={() => setReceiptSale(null)}
-                className="rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700"
+                className="fnb-press rounded-xl bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-white hover:bg-[var(--accent-hover)]"
               >
                 Transaksi Baru
               </button>

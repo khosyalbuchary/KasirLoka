@@ -238,7 +238,7 @@ export function InventoryModule() {
     setDraftYield(product.batchYield && product.batchYield > 0 ? product.batchYield : 1);
     const eligible = getEligibleIngredients(product.type);
     setNewIngId(eligible[0]?.id || '');
-    setNewIngQty(product.type === 'menu' ? 1 : 1);
+    setNewIngQty(1);
   };
 
   const openBatchModal = (product: Product) => {
@@ -405,12 +405,16 @@ export function InventoryModule() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-[var(--accent)]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
+            Supply & Recipe Pipeline · {activeBranch.name}
+          </p>
+          <h1 className="mt-1.5 font-display text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-primary)]">
             Manajemen Stok, Produksi & Resep Menu
           </h1>
-          <p className="mt-0.5 text-sm text-slate-500">
+          <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
             Alur 4 tahap terintegrasi: Bahan Baku → Setengah Jadi (Adonan) → Produk Jadi (Batch/pcs) → Menu Jual POS.
           </p>
         </div>
@@ -424,32 +428,32 @@ export function InventoryModule() {
               setWasteNote('');
               setIsWasteModalOpen(true);
             }}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100 whitespace-nowrap"
+            className="fnb-press inline-flex items-center gap-1.5 rounded-xl border border-[var(--danger)]/30 bg-[var(--danger-soft)] px-3.5 py-2 text-xs font-semibold text-[var(--danger)] hover:opacity-90 whitespace-nowrap"
           >
             <Trash2 className="h-3.5 w-3.5" />
-            Catat Waste
+            <span>Catat Waste</span>
           </button>
           <button
             type="button"
             onClick={handleExport}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap"
+            className="fnb-press inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--border-strong)] whitespace-nowrap"
           >
             <Download className="h-3.5 w-3.5" />
-            Export CSV
+            <span>Export CSV</span>
           </button>
           <button
             type="button"
             onClick={openAddModal}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-blue-700 whitespace-nowrap"
+            className="fnb-press inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-[var(--accent-hover)] whitespace-nowrap"
           >
             <Plus className="h-3.5 w-3.5" />
-            Tambah {currentStageMeta.label}
+            <span>Tambah {currentStageMeta.label}</span>
           </button>
         </div>
       </div>
 
       {/* 4-Stage Interactive F&B Production Pipeline Switcher */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
         {STAGE_META.map((stage, idx) => {
           const Icon = stage.icon;
           const active = activeTab === stage.id;
@@ -462,16 +466,16 @@ export function InventoryModule() {
                 setCategoryFilter('Semua');
                 setStockFilter('all');
               }}
-              className={`relative flex flex-col justify-between rounded-2xl border p-4 text-left transition-all ${
+              className={`fnb-press relative flex flex-col justify-between rounded-2xl border p-4 text-left transition-all ${
                 active
-                  ? 'border-blue-600 bg-slate-900 text-white'
-                  : 'border-slate-200 bg-white text-slate-900 hover:border-blue-300'
+                  ? 'border-[#3a332d] bg-gradient-to-br from-[#1c1917] to-[#2e2620] text-[#f5f2ed] shadow-md'
+                  : 'fnb-card text-[var(--text-primary)]'
               }`}
             >
               <div className="flex items-center justify-between">
                 <span
-                  className={`font-mono text-[11px] font-semibold ${
-                    active ? 'text-blue-300' : 'text-slate-400'
+                  className={`font-mono text-[10px] font-semibold uppercase tracking-wider ${
+                    active ? 'text-[#e2b086]' : 'text-[var(--text-muted)]'
                   }`}
                 >
                   Tahap {stage.step}
@@ -479,7 +483,7 @@ export function InventoryModule() {
                 <div className="flex items-center gap-1.5">
                   <span
                     className={`font-mono text-xs font-bold tabular-nums ${
-                      active ? 'text-white' : 'text-slate-700'
+                      active ? 'text-white' : 'text-[var(--text-primary)]'
                     }`}
                   >
                     {stageCounts[stage.id]} item
@@ -487,19 +491,27 @@ export function InventoryModule() {
                   {idx < STAGE_META.length - 1 && (
                     <ArrowRight
                       className={`hidden lg:block h-3.5 w-3.5 ${
-                        active ? 'text-blue-400' : 'text-slate-300'
+                        active ? 'text-[#e2b086]' : 'text-[var(--text-muted)]'
                       }`}
                     />
                   )}
                 </div>
               </div>
-              <div className="mt-2.5 flex items-center gap-2">
-                <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-blue-400' : 'text-blue-600'}`} />
-                <span className="text-sm font-bold">{stage.label}</span>
+              <div className="mt-3 flex items-center gap-2.5">
+                <div
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
+                    active
+                      ? 'bg-[#d49a6a]/20 text-[#e2b086]'
+                      : 'bg-[var(--accent-soft)] text-[var(--accent)]'
+                  }`}
+                >
+                  <Icon className="h-4 w-4" />
+                </div>
+                <span className="font-display text-sm font-bold">{stage.label}</span>
               </div>
               <p
-                className={`mt-1 text-[11px] leading-relaxed ${
-                  active ? 'text-slate-300' : 'text-slate-500'
+                className={`mt-2 text-[11px] leading-relaxed ${
+                  active ? 'text-[#c7beb5]' : 'text-[var(--text-secondary)]'
                 }`}
               >
                 {stage.shortDesc}
@@ -511,70 +523,72 @@ export function InventoryModule() {
 
       {/* 5 Contextual KPI Cards */}
       <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-5">
-        <div className="rounded-2xl border border-slate-200 bg-white p-4">
-          <p className="text-xs font-medium text-slate-500">Total {currentStageMeta.label}</p>
-          <p className="mt-2 text-2xl font-bold font-mono text-slate-900 tabular-nums">
+        <div className="fnb-card p-4">
+          <p className="text-xs font-medium text-[var(--text-secondary)]">
+            Total {currentStageMeta.label}
+          </p>
+          <p className="mt-2 font-mono text-2xl font-bold text-[var(--text-primary)] tabular-nums">
             {kpis.variants}
           </p>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-4">
-          <p className="text-xs font-medium text-slate-500">{kpis.secondLabel}</p>
-          <p className="mt-2 text-2xl font-bold font-mono text-slate-900 tabular-nums">
+        <div className="fnb-card p-4">
+          <p className="text-xs font-medium text-[var(--text-secondary)]">{kpis.secondLabel}</p>
+          <p className="mt-2 font-mono text-2xl font-bold text-[var(--text-primary)] tabular-nums">
             {kpis.secondValue}
           </p>
         </div>
         <button
           type="button"
           onClick={() => setStockFilter(stockFilter === 'low' ? 'all' : 'low')}
-          className={`rounded-2xl border p-4 text-left transition-colors ${
+          className={`fnb-card fnb-press p-4 text-left ${
             stockFilter === 'low'
-              ? 'border-amber-400 bg-amber-50/50'
-              : 'border-slate-200 bg-white hover:border-amber-300'
+              ? 'border-[var(--warning)]/60 bg-[var(--warning-soft)]'
+              : ''
           }`}
         >
-          <p className="text-xs font-medium text-slate-500">Stok Menipis</p>
-          <p className="mt-2 text-2xl font-bold font-mono text-amber-600 tabular-nums">
+          <p className="text-xs font-medium text-[var(--text-secondary)]">Stok Menipis</p>
+          <p className="mt-2 font-mono text-2xl font-bold text-[var(--warning)] tabular-nums">
             {kpis.lowCount}
           </p>
-          <p className="mt-1 text-[11px] text-slate-400">
+          <p className="mt-1 text-[11px] text-[var(--text-muted)]">
             {stockFilter === 'low' ? 'Filter aktif' : 'Klik untuk filter'}
           </p>
         </button>
         <button
           type="button"
           onClick={() => setStockFilter(stockFilter === 'out' ? 'all' : 'out')}
-          className={`rounded-2xl border p-4 text-left transition-colors ${
+          className={`fnb-card fnb-press p-4 text-left ${
             stockFilter === 'out'
-              ? 'border-rose-400 bg-rose-50/50'
-              : 'border-slate-200 bg-white hover:border-rose-300'
+              ? 'border-[var(--danger)]/60 bg-[var(--danger-soft)]'
+              : ''
           }`}
         >
-          <p className="text-xs font-medium text-slate-500">Stok Habis</p>
-          <p className="mt-2 text-2xl font-bold font-mono text-rose-600 tabular-nums">
+          <p className="text-xs font-medium text-[var(--text-secondary)]">Stok Habis</p>
+          <p className="mt-2 font-mono text-2xl font-bold text-[var(--danger)] tabular-nums">
             {kpis.outCount}
           </p>
-          <p className="mt-1 text-[11px] text-slate-400">
+          <p className="mt-1 text-[11px] text-[var(--text-muted)]">
             {stockFilter === 'out' ? 'Filter aktif' : 'Klik untuk filter'}
           </p>
         </button>
-        <div className="col-span-2 lg:col-span-1 rounded-2xl border border-slate-200 bg-white p-4">
-          <p className="text-xs font-medium text-slate-500">{kpis.fifthLabel}</p>
-          <p className="mt-2 text-2xl font-bold font-mono text-blue-700 tabular-nums">
+        <div className="fnb-card col-span-2 lg:col-span-1 p-4">
+          <p className="text-xs font-medium text-[var(--text-secondary)]">{kpis.fifthLabel}</p>
+          <p className="mt-2 font-mono text-2xl font-bold text-[var(--accent)] tabular-nums">
             {kpis.fifthValue}
           </p>
         </div>
       </div>
 
       {/* Main Inventory & Recipe Table Card */}
-      <div className="rounded-2xl border border-slate-200 bg-white">
-        <div className="border-b border-slate-200 p-5 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+      <div className="fnb-card overflow-hidden">
+        <div className="flex flex-col gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-muted)]/35 p-5 md:flex-row md:items-center md:justify-between">
           <div className="flex flex-wrap items-center gap-2.5 text-xs">
-            <div className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2">
-              <ArrowDownUp className="h-3.5 w-3.5 text-slate-400" />
+            <div className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2">
+              <ArrowDownUp className="h-3.5 w-3.5 text-[var(--text-muted)]" />
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as 'updated' | 'name' | 'stock')}
-                className="bg-transparent font-medium text-slate-700 focus:outline-none"
+                className="bg-transparent font-medium text-[var(--text-primary)] focus:outline-none"
               >
                 <option value="updated">Terbaru diubah</option>
                 <option value="name">Nama A–Z</option>
@@ -585,7 +599,7 @@ export function InventoryModule() {
             <select
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
-              className="rounded-lg border border-slate-200 bg-white px-3 py-2 font-medium text-slate-700 focus:border-blue-500 focus:outline-none"
+              className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 font-medium text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
             >
               {categories.map((cat) => (
                 <option key={cat} value={cat}>
@@ -598,7 +612,7 @@ export function InventoryModule() {
               <button
                 type="button"
                 onClick={() => setStockFilter('all')}
-                className="rounded-lg border border-slate-200 bg-slate-100 px-3 py-2 font-medium text-slate-700 hover:bg-slate-200"
+                className="fnb-press rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-muted)] px-3 py-2 font-semibold text-[var(--text-primary)] hover:opacity-85"
               >
                 Reset Filter Stok
               </button>
@@ -606,13 +620,13 @@ export function InventoryModule() {
           </div>
 
           <div className="relative flex-1 max-w-md">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={`Cari ${currentStageMeta.label.toLowerCase()} atau SKU...`}
-              className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none"
+              className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] py-2 pl-10 pr-3.5 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
             />
           </div>
         </div>
@@ -620,15 +634,17 @@ export function InventoryModule() {
         {/* Table Content tailored per stage */}
         <div className="overflow-x-auto">
           {filteredProducts.length === 0 ? (
-            <div className="px-6 py-12 text-center">
-              <Package className="mx-auto h-8 w-8 text-slate-300" />
-              <p className="mt-2 text-sm font-medium text-slate-700">
+            <div className="px-6 py-14 text-center">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--bg-muted)] text-[var(--text-muted)]">
+                <Package className="h-6 w-6" />
+              </div>
+              <p className="mt-3 text-sm font-semibold text-[var(--text-primary)]">
                 Belum ada data di tab {currentStageMeta.label}
               </p>
               <button
                 type="button"
                 onClick={openAddModal}
-                className="mt-3 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700"
+                className="fnb-press mt-4 rounded-xl bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-white hover:bg-[var(--accent-hover)]"
               >
                 + Tambah {currentStageMeta.label}
               </button>
@@ -636,22 +652,24 @@ export function InventoryModule() {
           ) : (
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50/70 text-[11px] font-semibold text-slate-500">
-                  <th className="px-5 py-3">Item & SKU</th>
-                  {activeTab !== 'raw' && <th className="px-4 py-3">Komposisi Resep (Auto-Potong)</th>}
+                <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-muted)]/60 text-[11px] font-semibold text-[var(--text-secondary)]">
+                  <th className="px-5 py-3.5">Item & SKU</th>
+                  {activeTab !== 'raw' && (
+                    <th className="px-4 py-3.5">Komposisi Resep (Auto-Potong)</th>
+                  )}
                   {activeTab === 'semi' || activeTab === 'finished' ? (
-                    <th className="px-4 py-3 text-right">Hasil / Batch</th>
+                    <th className="px-4 py-3.5 text-right">Hasil / Batch</th>
                   ) : null}
-                  <th className="px-4 py-3 text-right">
+                  <th className="px-4 py-3.5 text-right">
                     {activeTab === 'menu' ? 'Est. Porsi Siap' : 'Stok Saat Ini'}
                   </th>
-                  <th className="px-4 py-3 text-right">HPP / Unit</th>
-                  {activeTab === 'menu' && <th className="px-4 py-3 text-right">Harga Jual</th>}
-                  <th className="px-4 py-3">Status</th>
-                  <th className="px-5 py-3 text-right">Aksi</th>
+                  <th className="px-4 py-3.5 text-right">HPP / Unit</th>
+                  {activeTab === 'menu' && <th className="px-4 py-3.5 text-right">Harga Jual</th>}
+                  <th className="px-4 py-3.5">Status</th>
+                  <th className="px-5 py-3.5 text-right">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-[var(--border-subtle)]">
                 {filteredProducts.map((p) => {
                   const availMenuPortions =
                     p.type === 'menu' ? computeAvailablePortions(p, state.products) : p.stock;
@@ -674,10 +692,13 @@ export function InventoryModule() {
                     .filter(Boolean);
 
                   return (
-                    <tr key={p.id} className="hover:bg-slate-50/80 transition-colors">
+                    <tr
+                      key={p.id}
+                      className="transition-colors hover:bg-[var(--bg-muted)]/45"
+                    >
                       <td className="px-5 py-3.5">
-                        <p className="font-semibold text-slate-900">{p.name}</p>
-                        <p className="text-[11px] text-slate-500">
+                        <p className="font-semibold text-[var(--text-primary)]">{p.name}</p>
+                        <p className="mt-0.5 text-[11px] text-[var(--text-muted)]">
                           <span className="font-mono">{p.sku}</span> · {p.category} · {p.unit}
                         </p>
                       </td>
@@ -688,16 +709,16 @@ export function InventoryModule() {
                             <button
                               type="button"
                               onClick={() => openRecipeModal(p)}
-                              className="text-amber-600 font-medium hover:underline"
+                              className="font-semibold text-[var(--warning)] hover:underline"
                             >
                               + Belum ada resep (atur sekarang)
                             </button>
                           ) : (
                             <div className="space-y-0.5">
-                              <p className="text-[11px] text-slate-700 line-clamp-2">
+                              <p className="line-clamp-2 text-[11px] text-[var(--text-secondary)]">
                                 {recipePreview.join(' · ')}
                               </p>
-                              <p className="text-[10px] font-medium text-blue-700">
+                              <p className="text-[10px] font-semibold text-[var(--accent)]">
                                 {recipePreview.length} komponen resep terhubung
                               </p>
                             </div>
@@ -706,37 +727,42 @@ export function InventoryModule() {
                       )}
 
                       {(activeTab === 'semi' || activeTab === 'finished') && (
-                        <td className="px-4 py-3.5 text-right font-mono text-slate-700 tabular-nums whitespace-nowrap">
-                          1 batch = <span className="font-semibold text-slate-900">{p.batchYield ?? 1} {p.unit}</span>
+                        <td className="px-4 py-3.5 text-right font-mono text-[var(--text-secondary)] tabular-nums whitespace-nowrap">
+                          1 batch ={' '}
+                          <span className="font-semibold text-[var(--text-primary)]">
+                            {p.batchYield ?? 1} {p.unit}
+                          </span>
                         </td>
                       )}
 
-                      <td className="px-4 py-3.5 text-right font-mono font-semibold text-slate-900 tabular-nums whitespace-nowrap">
+                      <td className="px-4 py-3.5 text-right font-mono font-bold text-[var(--text-primary)] tabular-nums whitespace-nowrap">
                         {availMenuPortions === null
                           ? '∞'
                           : `${Number(availMenuPortions.toFixed(2))} ${p.unit}`}
                       </td>
 
-                      <td className="px-4 py-3.5 text-right font-mono text-slate-700 tabular-nums whitespace-nowrap">
+                      <td className="px-4 py-3.5 text-right font-mono text-[var(--text-secondary)] tabular-nums whitespace-nowrap">
                         {formatIDR(p.hpp)}
                       </td>
 
                       {activeTab === 'menu' && (
                         <td className="px-4 py-3.5 text-right font-mono tabular-nums whitespace-nowrap">
-                          <p className="font-semibold text-slate-900">{formatIDR(p.price)}</p>
-                          <p className="text-[11px] text-emerald-700">Margin {marginPct}%</p>
+                          <p className="font-semibold text-[var(--text-primary)]">
+                            {formatIDR(p.price)}
+                          </p>
+                          <p className="text-[11px] text-[var(--success)]">Margin {marginPct}%</p>
                         </td>
                       )}
 
-                      <td className="px-4 py-3.5 whitespace-nowrap font-semibold">
+                      <td className="px-4 py-3.5 whitespace-nowrap">
                         <span
-                          className={
+                          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                             status === 'Aman' || status === 'Siap'
-                              ? 'text-emerald-700'
+                              ? 'bg-[var(--success-soft)] text-[var(--success)]'
                               : status === 'Menipis'
-                              ? 'text-amber-600'
-                              : 'text-rose-600'
-                          }
+                              ? 'bg-[var(--warning-soft)] text-[var(--warning)]'
+                              : 'bg-[var(--danger-soft)] text-[var(--danger)]'
+                          }`}
                         >
                           {status}
                         </span>
@@ -748,10 +774,10 @@ export function InventoryModule() {
                             <button
                               type="button"
                               onClick={() => openRestockModal(p)}
-                              className="inline-flex items-center gap-1 rounded-md border border-blue-200 bg-blue-50 px-2.5 py-1 text-[11px] font-semibold text-blue-700 hover:bg-blue-100"
+                              className="fnb-press inline-flex items-center gap-1 rounded-lg border border-[var(--accent)]/30 bg-[var(--accent-soft)] px-2.5 py-1.5 text-[11px] font-semibold text-[var(--accent)] hover:opacity-90"
                             >
                               <ShoppingCart className="h-3 w-3" />
-                              Restok
+                              <span>Restok</span>
                             </button>
                           )}
 
@@ -759,10 +785,10 @@ export function InventoryModule() {
                             <button
                               type="button"
                               onClick={() => openBatchModal(p)}
-                              className="inline-flex items-center gap-1 rounded-md bg-blue-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-blue-700"
+                              className="fnb-press inline-flex items-center gap-1 rounded-lg bg-[var(--accent)] px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-[var(--accent-hover)]"
                             >
                               <ChefHat className="h-3 w-3" />
-                              {activeTab === 'semi' ? 'Olah Batch' : 'Produksi Batch'}
+                              <span>{activeTab === 'semi' ? 'Olah Batch' : 'Produksi'}</span>
                             </button>
                           )}
 
@@ -770,17 +796,17 @@ export function InventoryModule() {
                             <button
                               type="button"
                               onClick={() => openRecipeModal(p)}
-                              className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50"
+                              className="fnb-press inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-[11px] font-semibold text-[var(--text-primary)] hover:border-[var(--border-strong)]"
                             >
-                              <BookOpen className="h-3 w-3 text-blue-600" />
-                              Resep
+                              <BookOpen className="h-3 w-3 text-[var(--accent)]" />
+                              <span>Resep</span>
                             </button>
                           )}
 
                           <button
                             type="button"
                             onClick={() => openEditModal(p)}
-                            className="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-50"
+                            className="fnb-press rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-[11px] font-medium text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
                           >
                             Edit
                           </button>
@@ -788,7 +814,7 @@ export function InventoryModule() {
                           <button
                             type="button"
                             onClick={() => deleteProduct(p.id)}
-                            className="flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 text-rose-500 hover:bg-rose-50"
+                            className="fnb-press flex h-7 w-7 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--danger)] hover:bg-[var(--danger-soft)]"
                             title="Hapus item"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
@@ -824,9 +850,9 @@ export function InventoryModule() {
           <div className="space-y-5 text-xs">
             {/* Batch Yield Setting for Semi & Finished */}
             {(recipeTarget.type === 'semi' || recipeTarget.type === 'finished') && (
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 rounded-xl border border-blue-200 bg-blue-50/40 p-4">
+              <div className="grid grid-cols-1 gap-3 rounded-xl border border-[var(--accent)]/25 bg-[var(--accent-soft)] p-4 sm:grid-cols-2">
                 <div>
-                  <label className="block font-semibold text-slate-800 mb-1">
+                  <label className="mb-1.5 block font-semibold text-[var(--text-primary)]">
                     Hasil per 1 Batch / Adonan ({recipeTarget.unit})
                   </label>
                   <input
@@ -835,15 +861,17 @@ export function InventoryModule() {
                     step="any"
                     value={draftYield}
                     onChange={(e) => setDraftYield(Math.max(0.1, Number(e.target.value) || 1))}
-                    className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 font-mono font-semibold tabular-nums"
+                    className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 font-mono font-semibold text-[var(--text-primary)] tabular-nums focus:border-[var(--accent)] focus:outline-none"
                   />
-                  <p className="mt-1 text-[11px] text-slate-500">
+                  <p className="mt-1 text-[11px] text-[var(--text-secondary)]">
                     Contoh: 1 batch adonan dimsum menghasilkan 40 pcs dimsum siap kukus.
                   </p>
                 </div>
-                <div className="flex flex-col justify-center rounded-lg border border-slate-200 bg-white px-4 py-3">
-                  <span className="text-[11px] text-slate-500">HPP Otomatis per 1 {recipeTarget.unit}</span>
-                  <span className="mt-1 font-mono text-xl font-bold text-blue-700 tabular-nums">
+                <div className="flex flex-col justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3">
+                  <span className="text-[11px] text-[var(--text-secondary)]">
+                    HPP Otomatis per 1 {recipeTarget.unit}
+                  </span>
+                  <span className="mt-1 font-mono text-xl font-bold text-[var(--accent)] tabular-nums">
                     {formatIDR(draftAutoHpp)}
                   </span>
                 </div>
@@ -851,18 +879,25 @@ export function InventoryModule() {
             )}
 
             {/* Add Ingredient Row */}
-            <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
-              <p className="font-semibold text-slate-800">Tambah Bahan / Komponen ke Resep</p>
+            <div className="space-y-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-muted)]/55 p-4">
+              <p className="font-semibold text-[var(--text-primary)]">
+                Tambah Bahan / Komponen ke Resep
+              </p>
               <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-12">
                 <select
                   value={newIngId}
                   onChange={(e) => setNewIngId(e.target.value)}
-                  className="sm:col-span-7 rounded-lg border border-slate-200 bg-white px-3 py-2 font-medium"
+                  className="sm:col-span-7 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 font-medium text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
                 >
                   {getEligibleIngredients(recipeTarget.type).map((p) => (
                     <option key={p.id} value={p.id}>
-                      [{p.type === 'finished' ? 'Produk Jadi' : p.type === 'semi' ? 'Setengah Jadi' : 'Bahan Baku'}]{' '}
-                      {p.name} ({formatIDR(p.hpp)}/{p.unit})
+                      [
+                      {p.type === 'finished'
+                        ? 'Produk Jadi'
+                        : p.type === 'semi'
+                        ? 'Setengah Jadi'
+                        : 'Bahan Baku'}
+                      ] {p.name} ({formatIDR(p.hpp)}/{p.unit})
                     </option>
                   ))}
                 </select>
@@ -873,12 +908,12 @@ export function InventoryModule() {
                   value={newIngQty}
                   onChange={(e) => setNewIngQty(Number(e.target.value) || 0)}
                   placeholder="Takaran"
-                  className="sm:col-span-3 rounded-lg border border-slate-200 bg-white px-3 py-2 font-mono tabular-nums"
+                  className="sm:col-span-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 font-mono text-[var(--text-primary)] tabular-nums focus:border-[var(--accent)] focus:outline-none"
                 />
                 <button
                   type="button"
                   onClick={handleAddRecipeIngredient}
-                  className="sm:col-span-2 rounded-lg bg-slate-900 px-3 py-2 font-semibold text-white hover:bg-blue-600"
+                  className="fnb-press sm:col-span-2 rounded-xl bg-[var(--text-primary)] px-3 py-2 font-semibold text-[var(--bg-surface)] hover:bg-[var(--accent)] hover:text-white"
                 >
                   + Tambah
                 </button>
@@ -886,22 +921,22 @@ export function InventoryModule() {
             </div>
 
             {/* Current Recipe List */}
-            <div className="rounded-xl border border-slate-200 overflow-hidden">
+            <div className="overflow-hidden rounded-xl border border-[var(--border-subtle)]">
               {draftRecipe.length === 0 ? (
-                <div className="p-6 text-center text-slate-400">
+                <div className="p-6 text-center text-[var(--text-muted)]">
                   Belum ada komponen resep. Tambahkan bahan di atas agar stok otomatis terpotong.
                 </div>
               ) : (
                 <table className="w-full text-left">
                   <thead>
-                    <tr className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold text-slate-500">
+                    <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-muted)]/60 text-[11px] font-semibold text-[var(--text-secondary)]">
                       <th className="px-4 py-2.5">Komponen</th>
                       <th className="px-3 py-2.5 text-right">Takaran</th>
                       <th className="px-3 py-2.5 text-right">Biaya Resep</th>
                       <th className="px-3 py-2.5 w-10"></th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-[var(--border-subtle)]">
                     {draftRecipe.map((ing) => {
                       const ref = state.products.find((p) => p.id === ing.productId);
                       if (!ref) return null;
@@ -909,8 +944,8 @@ export function InventoryModule() {
                       return (
                         <tr key={ing.productId}>
                           <td className="px-4 py-2.5">
-                            <p className="font-semibold text-slate-900">{ref.name}</p>
-                            <p className="text-[11px] text-slate-500">
+                            <p className="font-semibold text-[var(--text-primary)]">{ref.name}</p>
+                            <p className="text-[11px] text-[var(--text-secondary)]">
                               Stok: {ref.stock ?? 0} {ref.unit} · {formatIDR(ref.hpp)}/{ref.unit}
                             </p>
                           </td>
@@ -929,12 +964,12 @@ export function InventoryModule() {
                                     )
                                   );
                                 }}
-                                className="w-20 rounded-md border border-slate-200 px-2 py-1 text-right font-mono tabular-nums"
+                                className="w-20 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-1 text-right font-mono text-[var(--text-primary)] tabular-nums focus:border-[var(--accent)] focus:outline-none"
                               />
-                              <span className="text-slate-500">{ref.unit}</span>
+                              <span className="text-[var(--text-secondary)]">{ref.unit}</span>
                             </div>
                           </td>
-                          <td className="px-3 py-2.5 text-right font-mono font-semibold text-slate-900 tabular-nums">
+                          <td className="px-3 py-2.5 text-right font-mono font-semibold text-[var(--text-primary)] tabular-nums">
                             {formatIDR(lineCost)}
                           </td>
                           <td className="px-3 py-2.5 text-right">
@@ -945,7 +980,7 @@ export function InventoryModule() {
                                   prev.filter((x) => x.productId !== ing.productId)
                                 )
                               }
-                              className="text-rose-500 hover:text-rose-700"
+                              className="text-[var(--danger)] hover:opacity-75"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                             </button>
@@ -959,15 +994,17 @@ export function InventoryModule() {
             </div>
 
             {/* Footer Summary */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-4">
               <div className="text-xs">
-                <span className="text-slate-500">Estimasi HPP Otomatis: </span>
-                <span className="font-mono text-sm font-bold text-blue-700 tabular-nums">
+                <span className="text-[var(--text-secondary)]">Estimasi HPP Otomatis: </span>
+                <span className="font-mono text-sm font-bold text-[var(--accent)] tabular-nums">
                   {formatIDR(draftAutoHpp)} / {recipeTarget.unit}
                 </span>
                 {recipeTarget.type === 'menu' && recipeTarget.price > 0 && (
-                  <span className="ml-2 text-emerald-700 font-semibold">
-                    (Margin {Math.round(((recipeTarget.price - draftAutoHpp) / recipeTarget.price) * 100)}%)
+                  <span className="ml-2 font-semibold text-[var(--success)]">
+                    (Margin{' '}
+                    {Math.round(((recipeTarget.price - draftAutoHpp) / recipeTarget.price) * 100)}
+                    %)
                   </span>
                 )}
               </div>
@@ -975,14 +1012,14 @@ export function InventoryModule() {
                 <button
                   type="button"
                   onClick={() => setRecipeTarget(null)}
-                  className="rounded-lg border border-slate-200 px-4 py-2 font-medium text-slate-600"
+                  className="fnb-press rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2 font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 >
                   Batal
                 </button>
                 <button
                   type="button"
                   onClick={handleSaveRecipe}
-                  className="rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700"
+                  className="fnb-press rounded-xl bg-[var(--accent)] px-4 py-2 font-semibold text-white hover:bg-[var(--accent-hover)]"
                 >
                   Simpan Resep & Update HPP
                 </button>
@@ -1009,7 +1046,7 @@ export function InventoryModule() {
           <form onSubmit={handleRunBatchProduction} className="space-y-4 text-xs">
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block font-medium text-slate-700 mb-1">
+                <label className="mb-1.5 block font-semibold text-[var(--text-primary)]">
                   Jumlah Batch Diproduksi
                 </label>
                 <input
@@ -1023,11 +1060,11 @@ export function InventoryModule() {
                     setBatchCount(b);
                     setCustomYield(Number((b * (batchTarget.batchYield ?? 1)).toFixed(2)));
                   }}
-                  className="w-full rounded-lg border border-slate-200 px-3 py-2 font-mono font-semibold tabular-nums"
+                  className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 font-mono font-semibold text-[var(--text-primary)] tabular-nums focus:border-[var(--accent)] focus:outline-none"
                 />
               </div>
               <div>
-                <label className="block font-medium text-slate-700 mb-1">
+                <label className="mb-1.5 block font-semibold text-[var(--text-primary)]">
                   Total Hasil Aktual ({batchTarget.unit})
                 </label>
                 <input
@@ -1037,17 +1074,17 @@ export function InventoryModule() {
                   required
                   value={customYield}
                   onChange={(e) => setCustomYield(Math.max(0.1, Number(e.target.value) || 1))}
-                  className="w-full rounded-lg border border-slate-200 px-3 py-2 font-mono font-semibold text-blue-700 tabular-nums"
+                  className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 font-mono font-semibold text-[var(--accent)] tabular-nums focus:border-[var(--accent)] focus:outline-none"
                 />
               </div>
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-2">
-              <p className="font-semibold text-slate-800">
+            <div className="space-y-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-muted)]/55 p-4">
+              <p className="font-semibold text-[var(--text-primary)]">
                 Stok yang Akan Terpotong Otomatis:
               </p>
               {!batchTarget.recipe || batchTarget.recipe.length === 0 ? (
-                <p className="text-amber-700">
+                <p className="text-[var(--warning)]">
                   Item ini belum memiliki resep. Stok akan bertambah tanpa memotong bahan baku.
                 </p>
               ) : (
@@ -1060,12 +1097,14 @@ export function InventoryModule() {
                     return (
                       <div
                         key={ing.productId}
-                        className="flex items-center justify-between border-b border-slate-200/70 pb-1.5 last:border-0 last:pb-0"
+                        className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-1.5 last:border-0 last:pb-0"
                       >
-                        <span className="font-medium text-slate-800">{ref.name}</span>
+                        <span className="font-medium text-[var(--text-primary)]">{ref.name}</span>
                         <span
                           className={`font-mono tabular-nums ${
-                            short ? 'font-semibold text-rose-600' : 'text-slate-600'
+                            short
+                              ? 'font-semibold text-[var(--danger)]'
+                              : 'text-[var(--text-secondary)]'
                           }`}
                         >
                           -{needed} {ref.unit} (sisa saat ini: {ref.stock ?? 0})
@@ -1081,13 +1120,13 @@ export function InventoryModule() {
               <button
                 type="button"
                 onClick={() => setBatchTarget(null)}
-                className="rounded-lg border border-slate-200 px-4 py-2 font-medium text-slate-600"
+                className="fnb-press rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2 font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               >
                 Batal
               </button>
               <button
                 type="submit"
-                className="rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700"
+                className="fnb-press rounded-xl bg-[var(--accent)] px-4 py-2 font-semibold text-white hover:bg-[var(--accent-hover)]"
               >
                 Konfirmasi Produksi (+{customYield} {batchTarget.unit})
               </button>
@@ -1108,21 +1147,25 @@ export function InventoryModule() {
         <form onSubmit={handleSaveProduct} className="space-y-4 text-xs">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block font-medium text-slate-700 mb-1">Kode SKU</label>
+              <label className="mb-1.5 block font-semibold text-[var(--text-primary)]">
+                Kode SKU
+              </label>
               <input
                 type="text"
                 required
                 value={formSku}
                 onChange={(e) => setFormSku(e.target.value)}
-                className="w-full rounded-lg border border-slate-200 px-3 py-2 font-mono"
+                className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 font-mono text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
               />
             </div>
             <div>
-              <label className="block font-medium text-slate-700 mb-1">Kelompok Tab</label>
+              <label className="mb-1.5 block font-semibold text-[var(--text-primary)]">
+                Kelompok Tab
+              </label>
               <select
                 value={formType}
                 onChange={(e) => setFormType(e.target.value as ProductType)}
-                className="w-full rounded-lg border border-slate-200 px-3 py-2"
+                className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
               >
                 <option value="raw">01. Bahan Baku</option>
                 <option value="semi">02. Setengah Jadi (Adonan/Saus)</option>
@@ -1133,7 +1176,9 @@ export function InventoryModule() {
           </div>
 
           <div>
-            <label className="block font-medium text-slate-700 mb-1">Nama Item</label>
+            <label className="mb-1.5 block font-semibold text-[var(--text-primary)]">
+              Nama Item
+            </label>
             <input
               type="text"
               required
@@ -1148,38 +1193,44 @@ export function InventoryModule() {
                   ? 'Contoh: Adonan Dimsum Ayam Udang'
                   : 'Contoh: Daging Ayam Giling Fresh'
               }
-              className="w-full rounded-lg border border-slate-200 px-3 py-2"
+              className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block font-medium text-slate-700 mb-1">Kategori</label>
+              <label className="mb-1.5 block font-semibold text-[var(--text-primary)]">
+                Kategori
+              </label>
               <input
                 type="text"
                 required
                 value={formCategory}
                 onChange={(e) => setFormCategory(e.target.value)}
-                className="w-full rounded-lg border border-slate-200 px-3 py-2"
+                className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
               />
             </div>
             <div>
-              <label className="block font-medium text-slate-700 mb-1">Satuan</label>
+              <label className="mb-1.5 block font-semibold text-[var(--text-primary)]">
+                Satuan
+              </label>
               <input
                 type="text"
                 required
                 value={formUnit}
                 onChange={(e) => setFormUnit(e.target.value)}
                 placeholder="kg / liter / batch / pcs / porsi"
-                className="w-full rounded-lg border border-slate-200 px-3 py-2"
+                className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block font-medium text-slate-700 mb-1">
-                {formType === 'raw' ? 'Harga Beli / Unit (Rp)' : 'HPP Estimasi (otomatis jika ada resep)'}
+              <label className="mb-1.5 block font-semibold text-[var(--text-primary)]">
+                {formType === 'raw'
+                  ? 'Harga Beli / Unit (Rp)'
+                  : 'HPP Estimasi (otomatis jika ada resep)'}
               </label>
               <input
                 type="number"
@@ -1187,24 +1238,26 @@ export function InventoryModule() {
                 required
                 value={formHpp}
                 onChange={(e) => setFormHpp(Number(e.target.value) || 0)}
-                className="w-full rounded-lg border border-slate-200 px-3 py-2 font-mono tabular-nums"
+                className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 font-mono text-[var(--text-primary)] tabular-nums focus:border-[var(--accent)] focus:outline-none"
               />
             </div>
             {formType === 'menu' ? (
               <div>
-                <label className="block font-medium text-slate-700 mb-1">Harga Jual POS (Rp)</label>
+                <label className="mb-1.5 block font-semibold text-[var(--text-primary)]">
+                  Harga Jual POS (Rp)
+                </label>
                 <input
                   type="number"
                   min={0}
                   required
                   value={formPrice}
                   onChange={(e) => setFormPrice(Number(e.target.value) || 0)}
-                  className="w-full rounded-lg border border-slate-200 px-3 py-2 font-mono tabular-nums"
+                  className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 font-mono text-[var(--text-primary)] tabular-nums focus:border-[var(--accent)] focus:outline-none"
                 />
               </div>
             ) : formType === 'semi' || formType === 'finished' ? (
               <div>
-                <label className="block font-medium text-slate-700 mb-1">
+                <label className="mb-1.5 block font-semibold text-[var(--text-primary)]">
                   Hasil per 1 Batch ({formUnit})
                 </label>
                 <input
@@ -1213,33 +1266,37 @@ export function InventoryModule() {
                   step="any"
                   value={formBatchYield}
                   onChange={(e) => setFormBatchYield(Math.max(1, Number(e.target.value) || 1))}
-                  className="w-full rounded-lg border border-slate-200 px-3 py-2 font-mono tabular-nums"
+                  className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 font-mono text-[var(--text-primary)] tabular-nums focus:border-[var(--accent)] focus:outline-none"
                 />
               </div>
             ) : null}
           </div>
 
           {formType !== 'menu' && (
-            <div className="grid grid-cols-2 gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-3">
+            <div className="grid grid-cols-2 gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-muted)]/55 p-3.5">
               <div>
-                <label className="block font-medium text-slate-600 mb-1">Stok Saat Ini</label>
+                <label className="mb-1 block font-medium text-[var(--text-secondary)]">
+                  Stok Saat Ini
+                </label>
                 <input
                   type="number"
                   min={0}
                   step="any"
                   value={formStock}
                   onChange={(e) => setFormStock(Number(e.target.value) || 0)}
-                  className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 font-mono tabular-nums"
+                  className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 font-mono text-[var(--text-primary)] tabular-nums focus:border-[var(--accent)] focus:outline-none"
                 />
               </div>
               <div>
-                <label className="block font-medium text-slate-600 mb-1">Ambang Batas Menipis</label>
+                <label className="mb-1 block font-medium text-[var(--text-secondary)]">
+                  Ambang Batas Menipis
+                </label>
                 <input
                   type="number"
                   min={0}
                   value={formMinThreshold}
                   onChange={(e) => setFormMinThreshold(Number(e.target.value) || 0)}
-                  className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 font-mono tabular-nums"
+                  className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 font-mono text-[var(--text-primary)] tabular-nums focus:border-[var(--accent)] focus:outline-none"
                 />
               </div>
             </div>
@@ -1249,13 +1306,13 @@ export function InventoryModule() {
             <button
               type="button"
               onClick={() => setIsAddOpen(false)}
-              className="rounded-lg border border-slate-200 px-4 py-2 font-medium text-slate-600"
+              className="fnb-press rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2 font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
             >
               Batal
             </button>
             <button
               type="submit"
-              className="rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700"
+              className="fnb-press rounded-xl bg-[var(--accent)] px-4 py-2 font-semibold text-white hover:bg-[var(--accent-hover)]"
             >
               Simpan Item
             </button>
@@ -1274,7 +1331,7 @@ export function InventoryModule() {
           <form onSubmit={handleRestock} className="space-y-4 text-xs">
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block font-medium text-slate-700 mb-1">
+                <label className="mb-1.5 block font-semibold text-[var(--text-primary)]">
                   Jumlah Masuk ({restockProduct.unit})
                 </label>
                 <input
@@ -1284,28 +1341,30 @@ export function InventoryModule() {
                   required
                   value={restockQty}
                   onChange={(e) => setRestockQty(Math.max(0.1, Number(e.target.value) || 1))}
-                  className="w-full rounded-lg border border-slate-200 px-3 py-2 font-mono tabular-nums"
+                  className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 font-mono text-[var(--text-primary)] tabular-nums focus:border-[var(--accent)] focus:outline-none"
                 />
               </div>
               <div>
-                <label className="block font-medium text-slate-700 mb-1">Harga Beli / Unit (Rp)</label>
+                <label className="mb-1.5 block font-semibold text-[var(--text-primary)]">
+                  Harga Beli / Unit (Rp)
+                </label>
                 <input
                   type="number"
                   min={0}
                   value={restockUnitCost}
                   onChange={(e) => setRestockUnitCost(Math.max(0, Number(e.target.value) || 0))}
-                  className="w-full rounded-lg border border-slate-200 px-3 py-2 font-mono tabular-nums"
+                  className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 font-mono text-[var(--text-primary)] tabular-nums focus:border-[var(--accent)] focus:outline-none"
                 />
               </div>
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-3">
-              <label className="flex items-center gap-2 font-medium text-slate-700 cursor-pointer">
+            <div className="space-y-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-muted)]/55 p-3.5">
+              <label className="flex cursor-pointer items-center gap-2 font-medium text-[var(--text-primary)]">
                 <input
                   type="checkbox"
                   checked={restockRecordCashflow}
                   onChange={(e) => setRestockRecordCashflow(e.target.checked)}
-                  className="rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                  className="rounded border-[var(--border-strong)] accent-[var(--accent)]"
                 />
                 <span>
                   Catat sebagai pengeluaran Cashflow ({formatIDR(restockQty * restockUnitCost)})
@@ -1315,24 +1374,28 @@ export function InventoryModule() {
               {restockRecordCashflow && (
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block font-medium text-slate-600 mb-1">Sumber Dana</label>
+                    <label className="mb-1 block font-medium text-[var(--text-secondary)]">
+                      Sumber Dana
+                    </label>
                     <select
                       value={restockAccount}
                       onChange={(e) => setRestockAccount(e.target.value as AccountSource)}
-                      className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2"
+                      className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
                     >
                       <option value="Bank">Bank / Transfer</option>
                       <option value="Tunai">Kas Tunai</option>
                     </select>
                   </div>
                   <div>
-                    <label className="block font-medium text-slate-600 mb-1">Catatan Supplier</label>
+                    <label className="mb-1 block font-medium text-[var(--text-secondary)]">
+                      Catatan Supplier
+                    </label>
                     <input
                       type="text"
                       value={restockNote}
                       onChange={(e) => setRestockNote(e.target.value)}
                       placeholder="Opsional"
-                      className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2"
+                      className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
                     />
                   </div>
                 </div>
@@ -1343,13 +1406,13 @@ export function InventoryModule() {
               <button
                 type="button"
                 onClick={() => setRestockProduct(null)}
-                className="rounded-lg border border-slate-200 px-4 py-2 font-medium text-slate-600"
+                className="fnb-press rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2 font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               >
                 Batal
               </button>
               <button
                 type="submit"
-                className="rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700"
+                className="fnb-press rounded-xl bg-[var(--accent)] px-4 py-2 font-semibold text-white hover:bg-[var(--accent-hover)]"
               >
                 Simpan Restok
               </button>
@@ -1380,11 +1443,13 @@ export function InventoryModule() {
           className="space-y-4 text-xs"
         >
           <div>
-            <label className="block font-medium text-slate-700 mb-1">Pilih Produk / Bahan</label>
+            <label className="mb-1.5 block font-semibold text-[var(--text-primary)]">
+              Pilih Produk / Bahan
+            </label>
             <select
               value={wasteProductId}
               onChange={(e) => setWasteProductId(e.target.value)}
-              className="w-full rounded-lg border border-slate-200 px-3 py-2"
+              className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
             >
               {state.products
                 .filter((p) => p.type !== 'menu')
@@ -1397,22 +1462,26 @@ export function InventoryModule() {
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block font-medium text-slate-700 mb-1">Jumlah Terbuang</label>
+              <label className="mb-1.5 block font-semibold text-[var(--text-primary)]">
+                Jumlah Terbuang
+              </label>
               <input
                 type="number"
                 min={0.1}
                 step="any"
                 value={wasteQty}
                 onChange={(e) => setWasteQty(Math.max(0.1, Number(e.target.value) || 1))}
-                className="w-full rounded-lg border border-slate-200 px-3 py-2 font-mono tabular-nums"
+                className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 font-mono text-[var(--text-primary)] tabular-nums focus:border-[var(--accent)] focus:outline-none"
               />
             </div>
             <div>
-              <label className="block font-medium text-slate-700 mb-1">Penyebab</label>
+              <label className="mb-1.5 block font-semibold text-[var(--text-primary)]">
+                Penyebab
+              </label>
               <select
                 value={wasteReason}
                 onChange={(e) => setWasteReason(e.target.value as WasteLog['reason'])}
-                className="w-full rounded-lg border border-slate-200 px-3 py-2"
+                className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
               >
                 <option value="Basi / Kedaluwarsa">Basi / Kedaluwarsa</option>
                 <option value="Salah Masak">Salah Masak</option>
@@ -1422,26 +1491,28 @@ export function InventoryModule() {
             </div>
           </div>
           <div>
-            <label className="block font-medium text-slate-700 mb-1">Catatan Kejadian</label>
+            <label className="mb-1.5 block font-semibold text-[var(--text-primary)]">
+              Catatan Kejadian
+            </label>
             <input
               type="text"
               value={wasteNote}
               onChange={(e) => setWasteNote(e.target.value)}
               placeholder="Contoh: Dimsum kukus sisa tutup toko"
-              className="w-full rounded-lg border border-slate-200 px-3 py-2"
+              className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
             />
           </div>
           <div className="flex justify-end gap-2 pt-2">
             <button
               type="button"
               onClick={() => setIsWasteModalOpen(false)}
-              className="rounded-lg border border-slate-200 px-4 py-2 font-medium text-slate-600"
+              className="fnb-press rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2 font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
             >
               Batal
             </button>
             <button
               type="submit"
-              className="rounded-lg bg-rose-600 px-4 py-2 font-semibold text-white hover:bg-rose-700"
+              className="fnb-press rounded-xl bg-[var(--danger)] px-4 py-2 font-semibold text-white hover:opacity-90"
             >
               Simpan Catatan Waste
             </button>
